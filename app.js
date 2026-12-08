@@ -284,10 +284,10 @@
   /* ---------------- HOME ---------------- */
   /* Các mục trên trang chủ. Mỗi cửa hàng có trường sector (Admin chọn khi thêm / sửa quán): food | fresh | fashion | service. Không có = food. */
   const SECTORS = {
-    food:    { t:'Đồ ăn', img:'cat-1.png', ph:'Bạn muốn ăn gì hôm nay?', head:'Quán ngon quanh bạn', cats:['Tất cả','Gần tôi','Freeship','Đang mở','Đánh giá 4.5+','Nổi bật','Bán chạy','Quán mới','Cơm','Phở','Bún','Đồ uống','Ăn vặt','Lẩu'], empty:'Các quán sẽ sớm có mặt ở đây.' },
-    fresh:   { t:'Thực phẩm sống', img:'icon-fresh.png', ph:'Bạn muốn mua gì hôm nay?', head:'Thực phẩm tươi sống', cats:['Tất cả','Gần tôi','Nổi bật','Bán chạy','Quán mới','Thịt','Cá','Hải sản','Rau củ','Trứng'], empty:'Mục Thực phẩm sống sẽ sớm ra mắt.' },
+    food:    { t:'Đồ ăn', img:'cat-food.png', ph:'Bạn muốn ăn gì hôm nay?', head:'Quán ngon quanh bạn', cats:['Tất cả','Gần tôi','Freeship','Đang mở','Đánh giá 4.5+','Nổi bật','Bán chạy','Quán mới','Cơm','Phở','Bún','Đồ uống','Ăn vặt','Lẩu'], empty:'Các quán sẽ sớm có mặt ở đây.' },
+    fresh:   { t:'Thực phẩm sống', img:'cat-fresh.png', ph:'Bạn muốn mua gì hôm nay?', head:'Thực phẩm tươi sống', cats:['Tất cả','Gần tôi','Nổi bật','Bán chạy','Quán mới','Thịt','Cá','Hải sản','Rau củ','Trứng'], empty:'Mục Thực phẩm sống sẽ sớm ra mắt.' },
     fashion: { t:'Thời trang', img:'icon-fashion.png', ph:'Bạn muốn tìm cửa hàng nào?', head:'Cửa hàng thời trang', cats:['Tất cả','Gần tôi','Nổi bật','Quán mới','Nữ','Nam','Trẻ em','Phụ kiện'], empty:'Mục Thời trang sẽ sớm ra mắt.' },
-    service: { t:'Dịch vụ khác', img:'cat-4.png', ph:'Bạn cần dịch vụ gì?', head:'Dịch vụ tại Phù Ninh', cats:['Tất cả','Gần tôi','Nổi bật','Quán mới','Chụp ảnh','Makeup','Cúng - Lễ','Khác'], empty:'Các dịch vụ sẽ sớm có mặt ở đây.' },
+    service: { t:'Dịch vụ khác', img:'cat-service.png', ph:'Bạn cần dịch vụ gì?', head:'Dịch vụ tại Phù Ninh', cats:['Tất cả','Gần tôi','Nổi bật','Quán mới','Chụp ảnh','Makeup','Cúng - Lễ','Khác'], empty:'Các dịch vụ sẽ sớm có mặt ở đây.' },
   };
   const sectorOf = s => (s && SECTORS[s.sector] ? s.sector : 'food');
   const SERVICES = Object.keys(SECTORS).map((k, i) => ({ k, t:SECTORS[k].t, img:SECTORS[k].img }));
@@ -411,11 +411,12 @@
     { act:'svc-delivery', t:'Giao hàng', c:'amber' }, { k:'service', t:'Dịch vụ khác', c:'blue' },
   ];
   const TN_ART = {
-    'food': `<svg viewBox="0 0 64 64"><path d="M22 14c-3 3 3 5 0 9M32 11c-3 3 3 5 0 9M42 14c-3 3 3 5 0 9" fill="none" stroke="#f0a894" stroke-width="2.4" stroke-linecap="round"/><path d="M45 6L31 31M50 9L35 32" stroke="#9a6a3a" stroke-width="2.6" stroke-linecap="round"/><path d="M8 32h48c0 13-10.700 21-24 21S8 45 8 32z" fill="#e23e1e"/><ellipse cx="32" cy="32" rx="24" ry="5.500" fill="#ffd9a0"/><ellipse cx="25" cy="31" rx="7" ry="3.300" fill="#fff"/><circle cx="25" cy="31" r="2.300" fill="#f5b82e"/><path d="M37 30l5-1M41 33l6-1" stroke="#3aa05a" stroke-width="2.400" stroke-linecap="round"/><rect x="22" y="52" width="20" height="4" rx="2" fill="#b92d12"/><path d="M14 40c5 6 12 8 18 8" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.500" stroke-linecap="round"/></svg>`,
-    'fresh': `<svg viewBox="0 0 64 64"><path d="M40 22l10-12 3 3-8 13z" fill="#f08a1c"/><path d="M49 8c4-1 7 1 8 4-3 1-6 0-8-4z" fill="#3aa05a"/><circle cx="22" cy="22" r="8" fill="#e5483a"/><path d="M18 14c2 2 5 2 8 0-1 4-6 4-8 0z" fill="#2f8a4b"/><path d="M30 24c0-7 6-12 12-9-1 7-6 11-12 9z" fill="#4cb86a"/><path d="M6 28h52l-5 26a4 4 0 0 1-4 3H15a4 4 0 0 1-4-3z" fill="#e8a13a"/><path d="M6 28h52" stroke="#c9822a" stroke-width="3" stroke-linecap="round"/><path d="M16 34l3 18M28 34l1 20M40 34l-1 20M52 34l-3 18" stroke="#c9822a" stroke-width="2.400" stroke-linecap="round"/><path d="M10 42h44" stroke="#c9822a" stroke-width="2.400"/></svg>`,
-    'svc-delivery': `<svg viewBox="0 0 64 64"><rect x="6" y="14" width="24" height="20" rx="3" fill="#f5b82e"/><path d="M6 22h24M18 14v8" stroke="#c98a10" stroke-width="2.600"/><path d="M34 26h8l6 10h8v8H34z" fill="#e23e1e"/><path d="M44 24h6" stroke="#3a332e" stroke-width="3.500" stroke-linecap="round"/><path d="M10 38h26v6H10z" fill="#e23e1e" opacity=".0"/><rect x="8" y="36" width="30" height="8" rx="4" fill="#c4300f"/><circle cx="16" cy="48" r="7" fill="#2b2522"/><circle cx="16" cy="48" r="3" fill="#fff"/><circle cx="48" cy="48" r="7" fill="#2b2522"/><circle cx="48" cy="48" r="3" fill="#fff"/><path d="M2 30h6M0 36h5" stroke="#f0a894" stroke-width="2.400" stroke-linecap="round"/></svg>`,
-    'service': `<svg viewBox="0 0 64 64"><path d="M23 22v-4a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v4" fill="none" stroke="#2c56b8" stroke-width="4" stroke-linecap="round"/><rect x="6" y="22" width="52" height="32" rx="6" fill="#3b6fe0"/><path d="M6 34h52" stroke="#2c56b8" stroke-width="3"/><rect x="26" y="30" width="12" height="9" rx="2.500" fill="#f5b82e"/><path d="M52 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f5b82e"/><path d="M10 8l1.500 3.500L15 13l-3.500 1.500L10 18l-1.500-3.500L5 13l3.500-1.500z" fill="#7aa2f0"/></svg>`
+    'food': `<img src="cat-food.png" alt="Đồ ăn" width="256" height="256" decoding="async">`,
+    'fresh': `<img src="cat-fresh.png" alt="Thực phẩm" width="256" height="256" decoding="async">`,
+    'svc-delivery': `<img src="cat-delivery.png" alt="Giao hàng" width="256" height="256" decoding="async">`,
+    'service': `<img src="cat-service.png" alt="Dịch vụ" width="256" height="256" decoding="async">`
   };
+
   const tnCats = () => TN_CATS.map(c => { const key = c.k || c.act; return `<button class="service t-${c.c} ${c.k && c.k === S.home.sector ? 'active' : ''}" ${c.k ? `data-svc="${c.k}"` : `data-act="${c.act}"`}><span class="ic">${TN_ART[key]}</span><span class="svc-t">${c.t}</span></button>`; }).join('');
   let TN_SEED = Math.random();
   const tnPick = (list, n) => [...list].map((s, i) => [s, Math.abs(Math.sin((i + 1) * 9301 + TN_SEED * 49297)) ]).sort((x, y) => x[1] - y[1]).slice(0, n).map(x => x[0]);

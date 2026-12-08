@@ -1349,3 +1349,12 @@ body{background:#efe7e0}
 .tn-cats .t-green .ic{background:linear-gradient(145deg,#eaf7ef,#cfeedb)!important}
 .tn-cats .t-amber .ic{background:linear-gradient(145deg,#fff5de,#ffe5ae)!important}
 .tn-cats .t-blue .ic{background:linear-gradient(145deg,#ecf1fe,#d3e0fc)!important}
+
+/* --- 4 danh mục trang chủ: dùng ảnh huy hiệu (cat-food / cat-fresh / cat-delivery / cat-service) --- */
+.tn-cats{gap:6px}
+.tn-cats .service{gap:4px}
+.tn-cats .service .ic{width:100%;max-width:92px;background:none!important;box-shadow:none!important;border-radius:0;transition:transform .15s}
+.tn-cats .service .ic img{width:100%;height:100%;display:block;object-fit:contain;border-radius:0;filter:drop-shadow(0 3px 5px rgba(180,40,20,.22))}
+.tn-cats .service:active .ic{transform:scale(.94)}
+.tn-cats .service.active .ic{transform:scale(1.05)}
+.tn-cats .service.active .ic img{filter:drop-shadow(0 0 0 transparent) drop-shadow(0 3px 7px rgba(229,72,58,.55))}
