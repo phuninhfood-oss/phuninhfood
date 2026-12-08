@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Các trang quản lý đã có thẻ noindex (không để Disallow, để Google đọc được thẻ này)
-Sitemap: https://phuninhfood.vn/sitemap.xml
+Sitemap: https://tamnongangi.com/sitemap.xml

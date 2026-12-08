@@ -1,4 +1,4 @@
-/* Link riêng từng quán: https://phuninhfood.vn/?quan=<tên-quán-không-dấu> – khách bấm vào là mở thẳng trang quán đó để đặt món. */
+/* Link riêng từng quán: https://tamnongangi.com/?quan=<tên-quán-không-dấu> – khách bấm vào là mở thẳng trang quán đó để đặt món. */
 export const slugOf = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 export const siteBase = () => location.origin + location.pathname.replace(/[^/]*$/, '');
 /* Dùng tên quán không dấu; nếu 2 quán trùng tên (hoặc tên rỗng) thì dùng mã quán để link không bị nhầm */

@@ -11,7 +11,7 @@ Website gồm 4 giao diện, dùng chung một cơ sở dữ liệu Firebase:
 
 Khi `firebase-config.js` **chưa điền**, website tự chạy chế độ DEMO với dữ liệu mẫu (không lưu gì thật).
 
-> **Link đăng nhập chung:** `https://phuninhfood.vn/quanly.html` — Admin, Nhà bán hàng, Shipper cùng dùng 1 link; hệ thống tự mở đúng giao diện theo vai trò. Các link cũ `admin.html`, `seller.html`, `shipper.html` vẫn dùng được (tự chuyển sang link chung).
+> **Link đăng nhập chung:** `https://tamnongangi.com/quanly.html` — Admin, Nhà bán hàng, Shipper cùng dùng 1 link; hệ thống tự mở đúng giao diện theo vai trò. Các link cũ `admin.html`, `seller.html`, `shipper.html` vẫn dùng được (tự chuyển sang link chung).
 
 ## Luồng đơn hàng
 Khách đặt (shipper và quán thấy đơn ngay, shipper nhận Zalo "Có đơn mới") → Shipper nhận đơn (Đang giao) → Shipper bấm đã giao (Hoàn thành). Quán chỉ xem đơn, không đổi được trạng thái. Admin đổi trạng thái hoặc hủy đơn được; khách tự hủy được khi shipper chưa nhận.
@@ -21,7 +21,7 @@ Khách đặt (shipper và quán thấy đơn ngay, shipper nhận Zalo "Có đ�
 1. Vào https://console.firebase.google.com → **Add project** (tên tùy ý, tắt Google Analytics được).
 2. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable → Save.**
    (Website đăng nhập bằng *số điện thoại + mật khẩu*; số điện thoại được đổi thành email nội bộ `SĐT@phuninhfood.app`, không tốn tiền SMS.)
-3. **Authentication → Settings → Authorized domains → Add domain:** thêm **`phuninhfood.vn`** (tên miền chính) và `phuninhfood1-hub.github.io` (link GitHub). Thiếu tên miền chính thì đăng nhập/đăng ký trên `phuninhfood.vn` sẽ báo lỗi.
+3. **Authentication → Settings → Authorized domains → Add domain:** thêm **`tamnongangi.com`** (tên miền chính) và `phuninhfood1-hub.github.io` (link GitHub). Thiếu tên miền chính thì đăng nhập/đăng ký trên `tamnongangi.com` sẽ báo lỗi.
 4. **Build → Firestore Database → Create database** → chọn vị trí `asia-southeast1` (Singapore) → chế độ **Production**.
 5. Tab **Rules** của Firestore: xóa nội dung cũ, dán toàn bộ file `firestore.rules` trong thư mục này → **Publish**.
 6. **Project settings (biểu tượng bánh răng) → Your apps → biểu tượng Web `</>`** → đăng ký app → copy khối `firebaseConfig` và dán vào file **`firebase-config.js`** (thay các chữ `DAN_...`).
@@ -30,7 +30,7 @@ Khách đặt (shipper và quán thấy đơn ngay, shipper nhận Zalo "Có đ�
 ## Tạo tài khoản Admin (chỉ làm một lần)
 1. Trên website, vào **Cá nhân → Đăng ký** bằng số điện thoại của bạn.
 2. Firebase Console → **Firestore Database → Data → collection `users`** → mở tài liệu vừa tạo → sửa trường `role` từ `customer` thành **`admin`**.
-3. Mở `https://phuninhfood.vn/quanly.html`, đăng nhập bằng chính số điện thoại đó. (Các trang quản lý không còn hiện trong mục Cá nhân của website; hãy lưu link `quanly.html`.)
+3. Mở `https://tamnongangi.com/quanly.html`, đăng nhập bằng chính số điện thoại đó. (Các trang quản lý không còn hiện trong mục Cá nhân của website; hãy lưu link `quanly.html`.)
 
 ## Thêm quán, chủ quán, shipper
 1. **Admin → Cửa hàng → Thêm cửa hàng:** nhập tên, loại, địa chỉ, SĐT, phí ship, thực đơn... (Có nút "Thêm 2 quán mẫu" để thử.)
@@ -86,9 +86,9 @@ Phí tính từ khoảng cách quán → vị trí khách chia sẻ: **3,5 km đ
 Admin → tab **Liên hệ**: nhập **Hotline**, **Email**, **Zalo** (số điện thoại hoặc link `zalo.me/...`) → **Lưu**. Mục **Trung tâm hỗ trợ**, **Liên hệ** và **Quên mật khẩu** của khách tự hiện đúng các nút này (Zalo mở thẳng chat với Admin); mục nào để trống thì không hiện.
 
 ## Danh sách việc trước khi mở bán thật
-1. Firebase → Authentication → Authorized domains: đã có `phuninhfood.vn`.
+1. Firebase → Authentication → Authorized domains: đã có `tamnongangi.com`.
 2. Firebase → Firestore → Rules: dán lại toàn bộ `firestore.rules` mới nhất → **Publish**.
-3. GitHub → Settings → Pages: tên miền `phuninhfood.vn` và bật **Enforce HTTPS** (bắt buộc, không có HTTPS thì điện thoại không cho lấy vị trí GPS).
+3. GitHub → Settings → Pages: tên miền `tamnongangi.com` và bật **Enforce HTTPS** (bắt buộc, không có HTTPS thì điện thoại không cho lấy vị trí GPS).
 4. Apps Script: dán lại `google-apps-script.gs` mới + `appsscript.json` → chạy `checkResetAccess` → **Deploy → Manage deployments → Edit → New version**; chạy `testNotify` để thử.
 5. Admin → Cửa hàng: nhập đủ tên, địa chỉ, SĐT, thực đơn thật cho từng quán; xóa quán/đơn thử.
 6. Mỗi chủ quán đăng nhập `quanly.html` → tab Cửa hàng → bấm **Chia sẻ vị trí quán** (đứng tại quán).
@@ -112,13 +112,13 @@ Bảo mật: script chỉ chấp nhận khi người gọi đăng nhập bằng 
 
 ## Đưa website lên Google (SEO)
 Không ai cam kết được "top 1" tuyệt đối, nhưng với cụm tên riêng **"Tam Nông Ăn Gì ?"** thì làm đủ các bước dưới đây thường lên đầu kết quả sau vài ngày đến vài tuần. Website đã được thêm sẵn: tiêu đề/mô tả chuẩn, thẻ canonical, Open Graph (ảnh chia sẻ `og-image.jpg`), dữ liệu có cấu trúc JSON-LD, `robots.txt`, `sitemap.xml`. Bạn cần làm thêm:
-1. Tải lên GitHub: `index.html`, `robots.txt`, `sitemap.xml`, `og-image.jpg`. Kiểm tra `https://phuninhfood.vn/robots.txt` và `/sitemap.xml` mở được.
-2. Vào https://search.google.com/search-console → **Add property** → chọn **Domain** `phuninhfood.vn` (Google đưa 1 dòng TXT, thêm vào DNS ở nơi bạn mua tên miền) hoặc **URL prefix** `https://phuninhfood.vn/` (xác minh bằng thẻ HTML: dán vào chỗ có ghi chú trong `index.html`).
+1. Tải lên GitHub: `index.html`, `robots.txt`, `sitemap.xml`, `og-image.jpg`. Kiểm tra `https://tamnongangi.com/robots.txt` và `/sitemap.xml` mở được.
+2. Vào https://search.google.com/search-console → **Add property** → chọn **Domain** `tamnongangi.com` (Google đưa 1 dòng TXT, thêm vào DNS ở nơi bạn mua tên miền) hoặc **URL prefix** `https://tamnongangi.com/` (xác minh bằng thẻ HTML: dán vào chỗ có ghi chú trong `index.html`).
 3. Search Console → **Sitemaps** → nhập `sitemap.xml` → Submit.
-4. Search Console → ô **URL Inspection** (kiểm tra URL) dán `https://phuninhfood.vn/` → **Request indexing**.
+4. Search Console → ô **URL Inspection** (kiểm tra URL) dán `https://tamnongangi.com/` → **Request indexing**.
 5. Tạo **Google Business Profile** (Google Maps) cho "Tam Nông Ăn Gì ?" tại https://business.google.com : điền địa chỉ/khu vực phục vụ Tam Nông, SĐT, link website. Đây là cách nhanh nhất để hiện khung thông tin bên phải kết quả tìm kiếm.
 6. Tạo Fanpage Facebook, nhóm Zalo, kênh TikTok cùng tên "Tam Nông Ăn Gì ?" và để **link website** ở phần giới thiệu; nhờ các quán, nhóm cộng đồng Tam Nông chia sẻ link. Liên kết từ các trang uy tín giúp Google tin tưởng và xếp hạng cao hơn.
-7. Dùng đúng cụm "Tam Nông Ăn Gì ?" thống nhất ở mọi nơi (tên, ảnh đại diện, mô tả). Kiểm tra sau 1–2 tuần bằng cách tìm `site:phuninhfood.vn` trên Google: có kết quả là đã được lập chỉ mục.
+7. Dùng đúng cụm "Tam Nông Ăn Gì ?" thống nhất ở mọi nơi (tên, ảnh đại diện, mô tả). Kiểm tra sau 1–2 tuần bằng cách tìm `site:tamnongangi.com` trên Google: có kết quả là đã được lập chỉ mục.
 
 ## Giao hàng & Mua hộ (đã mở)
 Trang chủ → bấm **Giao hàng** hoặc **Mua hộ** (cần đăng nhập). **Xe ôm** vẫn "sắp ra mắt".
@@ -132,7 +132,7 @@ Trang chủ → bấm **Giao hàng** hoặc **Mua hộ** (cần đăng nhập). 
 ## Bản đồ Goong (khuyến nghị)
 Bản đồ và tìm địa chỉ ở Tam Nông chính xác hơn khi dùng Goong. Làm một lần:
 1. Đăng nhập https://account.goong.io → **Keys** → **Tạo Key**, tạo **2 khóa**: một khóa loại **Maptiles**, một khóa loại **API Key**.
-2. Với **mỗi** khóa, bấm sửa → **URL restrictions** → thêm `https://phuninhfood.vn/*` (bắt buộc, vì khóa nằm công khai trong website).
+2. Với **mỗi** khóa, bấm sửa → **URL restrictions** → thêm `https://tamnongangi.com/*` (bắt buộc, vì khóa nằm công khai trong website).
 3. Mở file `goong-config.js`, dán khóa Maptiles vào `GOONG_MAP_KEY`, khóa API vào `GOONG_API_KEY`. Tải file lên GitHub, nhấn Ctrl+F5.
 4. Mở bản đồ chọn điểm: dòng nhỏ dưới bản đồ ghi **Nguồn bản đồ: Goong** là thành công. Nếu Goong lỗi (sai khóa, hết hạn mức) hệ thống tự quay về bản đồ miễn phí.
 5. Theo dõi lượt dùng ở account.goong.io → Tổng quan. Gói Free hiện có 120.000 lượt tải bản đồ/tháng và 1.000 lượt gọi API/ngày (mỗi lần khách tìm địa chỉ tốn 1–2 lượt).

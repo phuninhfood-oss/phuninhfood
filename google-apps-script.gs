@@ -16,10 +16,10 @@ const FOLDER_ID = 'YOUR_DRIVE_FOLDER_ID';   // thư mục Drive chứa ảnh
 const FIREBASE_PROJECT = 'YOUR_PROJECT_ID';
 const FIREBASE_API_KEY = 'YOUR_FIREBASE_API_KEY';
 const MAX_BYTES = 3 * 1024 * 1024;
-const SITE_ORIGIN = 'https://phuninhfood.vn';        // địa chỉ website (dùng cho biểu tượng + link khi khách bấm vào thông báo đẩy)
+const SITE_ORIGIN = 'https://tamnongangi.com';        // địa chỉ website (dùng cho biểu tượng + link khi khách bấm vào thông báo đẩy)
 
 const ADMIN_EMAIL = 'phuninhfood@gmail.com';             // Gmail nhận thông báo đơn mới (có thể ghi nhiều, cách nhau dấu phẩy)
-const SITE_URL = 'https://phuninhfood.vn/quanly.html';  // link trang quản lý (đăng nhập chung) gắn vào email báo đơn
+const SITE_URL = 'https://tamnongangi.com/quanly.html';  // link trang quản lý (đăng nhập chung) gắn vào email báo đơn
 const QUOTA_MSG = 'Không thể tải lên, vui lòng liên hệ quản trị.';   // hiện cho người dùng khi Firestore hết hạn mức miễn phí trong ngày (mã 429)
 
 // ----- Google Sheet lưu trữ -----
@@ -189,15 +189,15 @@ function uploadImage(body) {
 //   AI_PROVIDER     = muse | gemini   (tùy chọn; bỏ trống = muse nếu có MUSE_API_KEY, ngược lại gemini)
 //   AI_MAX_PER_6H   = số ảnh AI tối đa mỗi tài khoản / 6 giờ (mặc định 40)
 //   MUSE_MODEL / GEMINI_MODEL (tùy chọn; mặc định muse-image-1.0 / gemini-2.5-flash-image)
-const AI_PROMPT = 'You are given TWO images. Image 1 is a product photo from a fashion seller. Image 2 is the brand background template: a clean white studio scene with a round white podium with a thin gold ring at the bottom, soft white and gold silk curves, green leaves in the top-left and bottom-right corners, and the logo "Tam Nông Ăn Gì ?" with the website pill "phuninhfood.vn" in the top-right corner. ' +
+const AI_PROMPT = 'You are given TWO images. Image 1 is a product photo from a fashion seller. Image 2 is the brand background template: a clean white studio scene with a round white podium with a thin gold ring at the bottom, soft white and gold silk curves, green leaves in the top-left and bottom-right corners, and the logo "Tam Nông Ăn Gì ?" with the website pill "tamnongangi.com" in the top-right corner. ' +
   'TASK: cut out the clothing / accessory from Image 1 (remove its original background completely) and place it on the podium of Image 2, centered, standing or displayed naturally on top of the podium, sized to fill roughly 60-70% of the frame height, with a soft realistic contact shadow on the podium. ' +
   'If a person is wearing the item in Image 1, keep the person and the garment together as one cut-out and place them on the podium. ' +
-  'STRICT RULES: keep the product EXACTLY the same: same shape, cut, color, pattern, print, logo, text and stitching; do not redesign, add or remove anything on the product. Keep the background of Image 2 EXACTLY as it is: same podium, same gold lines, same leaves, and the same logo and website text in the same top-right position, spelled exactly "Tam Nông Ăn Gì ?" and "phuninhfood.vn". ' +
+  'STRICT RULES: keep the product EXACTLY the same: same shape, cut, color, pattern, print, logo, text and stitching; do not redesign, add or remove anything on the product. Keep the background of Image 2 EXACTLY as it is: same podium, same gold lines, same leaves, and the same logo and website text in the same top-right position, spelled exactly "Tam Nông Ăn Gì ?" and "tamnongangi.com". ' +
   'Match the lighting of the product to the bright studio lighting. Output one square 1:1 image. Do not add any other text, watermark, caption or extra objects.';
 
 // Ảnh nền thương hiệu (bg-fashion.jpg nằm cùng thư mục với website). Đổi địa chỉ bằng Script property BG_URL (VD: web Tam Nông dùng domain riêng).
 function aiBgImage_(props) {
-  const url = props.getProperty('BG_URL') || 'https://phuninhfood.vn/bg-fashion.jpg';
+  const url = props.getProperty('BG_URL') || 'https://tamnongangi.com/bg-fashion.jpg';
   try {
     const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
     if (r.getResponseCode() === 200) { const bl = r.getBlob(); return { bytes: bl.getBytes(), mime: bl.getContentType() || 'image/jpeg' }; }
@@ -624,12 +624,12 @@ function notifyOrder(body) {
     if (sent[id]) return; sent[id] = 1;
     try { if (sendZalo(id, text)) result[kind]++; } catch (e) { console.error('Zalo ' + kind + ': ' + e); }
   });
-  push(adminIds, 'admin', zaloText(order, shop, 'Vui lòng mở phuninhfood.vn/quanly.html để theo dõi đơn.'));
+  push(adminIds, 'admin', zaloText(order, shop, 'Vui lòng mở tamnongangi.com/quanly.html để theo dõi đơn.'));
   const appSet = getDoc('settings/app', body.token) || {};   // Admin tắt "Cho quán xem thông tin khách" → tin gửi quán không kèm tên/SĐT/địa chỉ khách
   const shopSeeCustomer = appSet.shopSeeCustomer !== false;
-  push(shopIds, 'shop', zaloText(order, shop, 'Vui lòng mở phuninhfood.vn/quanly.html để xem đơn.', !shopSeeCustomer, true));
+  push(shopIds, 'shop', zaloText(order, shop, 'Vui lòng mở tamnongangi.com/quanly.html để xem đơn.', !shopSeeCustomer, true));
   const fee = order.shipFull != null ? order.shipFull : order.shipFee;
-  push(shipperIds, 'shipper', '🛎 Có đơn mới #' + order.code + (order.shopName ? ' – ' + order.shopName : (order.type === 'errand' ? ' – Mua hộ' : order.type === 'delivery' ? ' – Giao hàng' : '')) + (fee != null ? '\nPhí ship bạn nhận: ' + money(fee) : '') + '\nMở phuninhfood.vn/quanly.html để xem và nhận đơn.');
+  push(shipperIds, 'shipper', '🛎 Có đơn mới #' + order.code + (order.shopName ? ' – ' + order.shopName : (order.type === 'errand' ? ' – Mua hộ' : order.type === 'delivery' ? ' – Giao hàng' : '')) + (fee != null ? '\nPhí ship bạn nhận: ' + money(fee) : '') + '\nMở tamnongangi.com/quanly.html để xem và nhận đơn.');
   if (!result.email && !result.admin && !result.shop && !result.shipper && !result.customer) { try { CacheService.getScriptCache().remove('notified_' + body.orderId); } catch (e) {} return out({ ok: false, error: 'Chưa gửi được thông báo nào', result: result }); }
   return out({ ok: true, result: result });
 }
@@ -886,7 +886,7 @@ function zaloText(order, shop, footer, hideCustomer, forShop) {
     + 'Giao đến: ' + (order.address || '') + '\n')
     + (order.note ? 'Ghi chú: ' + order.note + '\n' : '')
     + (order.lat && !hideCustomer ? 'Bản đồ: https://maps.google.com/?q=' + order.lat + ',' + order.lng + '\n' : '')
-    + (footer || 'Vui lòng mở phuninhfood.vn/quanly.html để xem đơn.');
+    + (footer || 'Vui lòng mở tamnongangi.com/quanly.html để xem đơn.');
   return w + '🛎 ĐƠN MỚI #' + order.code + '\n'
     + 'Quán: ' + (order.shopName || shop.name || '') + '\n'
     + itemsLines(order) + '\n'
@@ -903,7 +903,7 @@ function zaloText(order, shop, footer, hideCustomer, forShop) {
     + (order.note ? 'Ghi chú: ' + order.note + '\n' : '')
     + (order.lat && !hideCustomer ? 'Bản đồ: https://maps.google.com/?q=' + order.lat + ',' + order.lng + '\n' : '')
     + (order.manualLoc ? '📍 KHÁCH CHƯA CHIA SẺ VỊ TRÍ (đặt thủ công): gọi khách xin vị trí, phí ship chưa tính, thu thêm khi giao\n' : '')
-    + (footer || 'Vui lòng mở phuninhfood.vn/quanly.html để xem đơn.');
+    + (footer || 'Vui lòng mở tamnongangi.com/quanly.html để xem đơn.');
 }
 
 function sendOrderEmail(order, shop) {

@@ -1,7 +1,7 @@
 # Cập nhật 31/10/2026: link riêng từng quán + giảm giá do Tam Nông Ăn Gì ? chịu
 
 ## 1. Link riêng từng quán
-- Dạng link: `https://phuninhfood.vn/?quan=ten-quan-khong-dau` (ví dụ `?quan=pho-bo-lam-thao`). Khách bấm vào là mở thẳng thực đơn của quán đó, đặt món như bình thường.
+- Dạng link: `https://tamnongangi.com/?quan=ten-quan-khong-dau` (ví dụ `?quan=pho-bo-lam-thao`). Khách bấm vào là mở thẳng thực đơn của quán đó, đặt món như bình thường.
 - **Admin:** tab *Cửa hàng* → nút **🔗 Link** ở từng quán → tự sao chép link. Nếu 2 quán trùng tên, link tự dùng mã quán để không bị nhầm.
 - **Chủ quán:** đăng nhập `quanly.html` → tab *Cửa hàng* → khung **🔗 Link đặt món của quán** → *Sao chép link*.
 - Link sai/quán đã xóa: khách thấy thông báo "Không tìm thấy quán này" và vào trang chủ như thường.

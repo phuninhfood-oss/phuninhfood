@@ -129,10 +129,11 @@
     { id:7, type:'system', title:'Đăng nhập từ thiết bị mới', body:'Tài khoản của bạn vừa được đăng nhập trên thiết bị mới. Nếu không phải bạn, vui lòng đổi mật khẩu.', time:'3 ngày trước', svg:'bellAlert' },
   ];
 
-  const AREAS = ['Tam Nông, Phú Thọ','Thị trấn Phong Châu','Xã Phú Mỹ','Xã Tiên Phú','Xã Trạm Thản','Xã Bảo Thanh','Xã Trung Giáp'];
+  /* Huyện Tam Nông (Phú Thọ) – đơn vị hành chính TRƯỚC sáp nhập: 1 thị trấn + 19 xã */
+  const AREAS = ['Tam Nông, Phú Thọ','Thị trấn Hưng Hóa','Xã Bắc Sơn','Xã Cổ Tiết','Xã Dân Quyền','Xã Dị Nậu','Xã Dậu Dương','Xã Hiền Quan','Xã Hồng Đà','Xã Hùng Đô','Xã Hương Nộn','Xã Lam Sơn','Xã Quang Húc','Xã Tam Cường','Xã Tề Lễ','Xã Thanh Uyên','Xã Thọ Văn','Xã Tứ Mỹ','Xã Vạn Xuân','Xã Văn Lương','Xã Xuân Quang'];
   const DEMO = { name:'Nguyễn Thị Mai', phone:'0901234567', pass:'123456' };
   /* Chế độ LIVE = đã điền firebase-config.js → dùng dữ liệu thật; chưa điền → chạy DEMO với dữ liệu mẫu ở trên */
-  let LIVE = false, FB = null, BANK = null, PROMOS = [], CONTACT = { hotline:'0900 000 000', email:'phuninhfood@gmail.com', zalo:'' };
+  let LIVE = false, FB = null, BANK = null, PROMOS = [], CONTACT = { hotline:'0900 000 000', email:'', zalo:'' };
   const GHOST = {};
   let shopsLoaded = false;
   const CART = { shop:null, q:{}, promo:'', shipPromo:'', note:'', address:null, loc:null, manual:false, pay:'cash' };   // manual = khách không chia sẻ được vị trí (chặn quyền / mở trong Facebook, Zalo…) → đặt đơn thủ công, shipper liên hệ xin vị trí sau
@@ -150,7 +151,7 @@
     el.lastChild.textContent = MAINT.msg || MAINT_DEFAULT;
     document.body.classList.add('is-maint');
   }
-  /* Link riêng từng quán: https://phuninhfood.vn/?quan=<tên-quán-không-dấu> (hoặc ?quan=<mã quán>) */
+  /* Link riêng từng quán: https://tamnongangi.com/?quan=<tên-quán-không-dấu> (hoặc ?quan=<mã quán>) */
   const slugOf = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   let DEEP = (() => { try { return (new URLSearchParams(location.search).get('quan') || '').trim(); } catch (e) { return ''; } })();
   const findShopByLink = key => { const k = slugOf(key); return SHOPS.find(x => x.id === key) || SHOPS.find(x => slugOf(x._d && x._d.name) === k); };
@@ -190,7 +191,7 @@
   };
   const S = {
     tab:'home',
-    area:store.get('area', AREAS[0]),
+    area:(AREAS.includes(store.get('area', '')) ? store.get('area', '') : AREAS[0]),
     favs:store.get('favs', ['pho','comtam','trasua','banhmi']),   // mới lưu nhất ở đầu
     user:store.get('user', { name:DEMO.name, phone:DEMO.phone }),
     users:store.get('users', [DEMO]),
