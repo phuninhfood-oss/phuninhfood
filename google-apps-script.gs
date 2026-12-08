@@ -55,10 +55,21 @@ const props = () => PropertiesService.getScriptProperties();
 const FS = 'https://firestore.googleapis.com/v1/projects/' + FIREBASE_PROJECT + '/databases/(default)/documents/';
 
 function verifyTokenInfo(token) {
-  const r = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FIREBASE_API_KEY, {
-    method: 'post', contentType: 'application/json', payload: JSON.stringify({ idToken: token }), muteHttpExceptions: true });
-  if (r.getResponseCode() !== 200) return null;
-  return JSON.parse(r.getContentText()).users[0];
+  if (!token) return null;
+  // Gửi kèm Referer = địa chỉ web: nếu API key đang bị giới hạn theo "HTTP referrers" thì lời gọi từ Apps Script (không có Referer) mới không bị chặn 403.
+  // Thử lại 1 lần khi lỗi tạm thời; ghi rõ mã lỗi vào Executions để biết nguyên nhân thật (token hết hạn hay key bị chặn).
+  const opts = { method: 'post', contentType: 'application/json', payload: JSON.stringify({ idToken: token }), muteHttpExceptions: true, headers: { Referer: SITE_ORIGIN + '/' } };
+  const url = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FIREBASE_API_KEY;
+  let r = null;
+  for (let i = 0; i < 2; i++) {
+    try { r = UrlFetchApp.fetch(url, opts); } catch (e) { console.error('verifyToken: ' + e); r = null; Utilities.sleep(300); continue; }
+    const c = r.getResponseCode();
+    if (c === 200 || c === 400 || c === 403) break;   // 400 = token sai / hết hạn, 403 = key bị chặn: thử lại cũng vô ích
+    Utilities.sleep(300);
+  }
+  if (!r || r.getResponseCode() !== 200) { if (r) console.error('verifyToken: ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 300)); return null; }
+  const users = JSON.parse(r.getContentText()).users;
+  return users && users[0] ? users[0] : null;
 }
 function verifyToken(token) { const u = verifyTokenInfo(token); return u ? u.localId : null; }
 

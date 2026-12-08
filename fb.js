@@ -83,10 +83,16 @@ export async function createSellerAccount({ name, phone, pass, shopId, zaloId = 
 /* Gọi Google Apps Script (lưu / đọc dữ liệu Google Sheet). Chạy nền, trả null nếu lỗi – KHÔNG bao giờ ném lỗi. */
 async function sheetCall(action, extra = {}, timeout = 0) {
   if (!UPLOAD_URL || !configured || !auth?.currentUser) return null;
-  try {
-    const token = await idToken();
+  const send = async force => {
+    const token = await auth.currentUser.getIdToken(force);
     const req = fetch(UPLOAD_URL, { method:'POST', keepalive:!timeout, body:JSON.stringify({ action, token, ...extra }) }).then(r => r.json());
     return await (timeout ? withTimeout(req, timeout, 'Google Apps Script không phản hồi') : req);
+  };
+  try {
+    let j = await send(false);
+    // Máy chủ báo phiên hết hạn → làm mới token từ Firebase rồi thử lại đúng 1 lần (tránh lỗi khi để máy ngủ / mở tab lâu)
+    if (j && !j.ok && /phiên đăng nhập hết hạn/i.test(String(j.error || ''))) j = await send(true);
+    return j;
   } catch (e) { console.warn('[Google Sheet]', action, e); return null; }
 }
 export const updateMyProfile = async (uid, patch) => { await updateDoc(doc(db, 'users', uid), patch); sheetCall('syncUser', { name:patch.name, address:patch.address }); };
