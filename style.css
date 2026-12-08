@@ -1338,3 +1338,14 @@ body{background:#efe7e0}
 .tn-extra-wrap{padding-bottom:calc(var(--nav-h) + 20px)}
 .shop-list{padding-bottom:6px}
 .sr-body .shop-list,#view-promos .shop-list{padding-bottom:calc(var(--nav-h) + 24px)}
+
+/* --- 4 danh mục trang chủ: tranh minh họa riêng --- */
+.tn-cats{justify-content:space-between;gap:10px;padding:18px 18px 4px;overflow:visible}
+.tn-cats .service{flex:1 1 0;min-width:0}
+.tn-cats .service .ic{width:100%;max-width:80px;height:auto;aspect-ratio:1;margin:0 auto;border-radius:24px}
+.tn-cats .service .ic svg{width:62%;height:62%;stroke:none}
+.tn-cats .service .svc-t{font-size:12.5px;text-align:center}
+.tn-cats .t-rose .ic{background:linear-gradient(145deg,#ffeceb,#fdd9d3)!important}
+.tn-cats .t-green .ic{background:linear-gradient(145deg,#eaf7ef,#cfeedb)!important}
+.tn-cats .t-amber .ic{background:linear-gradient(145deg,#fff5de,#ffe5ae)!important}
+.tn-cats .t-blue .ic{background:linear-gradient(145deg,#ecf1fe,#d3e0fc)!important}
