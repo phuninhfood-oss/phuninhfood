@@ -48,7 +48,9 @@ const ORDER_NUM = ['subtotal', 'discount', 'shipFee', 'shopShip', 'nightFee', 't
  */
 
 // ===================== TIỆN ÍCH =====================
+let VERIFY_ERR = '';   // lý do xác minh token thất bại gần nhất (hiện kèm thông báo lỗi để dễ tìm nguyên nhân)
 function out(obj) {
+  if (obj && /^Phiên đăng nhập hết hạn/.test(String(obj.error || ''))) obj.error += ' [v2 ' + (VERIFY_ERR || 'không có mã lỗi') + ']';
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 const props = () => PropertiesService.getScriptProperties();
@@ -62,14 +64,33 @@ function verifyTokenInfo(token) {
   const url = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FIREBASE_API_KEY;
   let r = null;
   for (let i = 0; i < 2; i++) {
-    try { r = UrlFetchApp.fetch(url, opts); } catch (e) { console.error('verifyToken: ' + e); r = null; Utilities.sleep(300); continue; }
+    try { r = UrlFetchApp.fetch(url, opts); } catch (e) { VERIFY_ERR = 'fetch: ' + String(e).slice(0, 80); console.error('verifyToken: ' + e); r = null; Utilities.sleep(300); continue; }
     const c = r.getResponseCode();
     if (c === 200 || c === 400 || c === 403) break;   // 400 = token sai / hết hạn, 403 = key bị chặn: thử lại cũng vô ích
     Utilities.sleep(300);
   }
-  if (!r || r.getResponseCode() !== 200) { if (r) console.error('verifyToken: ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 300)); return null; }
+  if (!r || r.getResponseCode() !== 200) {
+    if (r) VERIFY_ERR = r.getResponseCode() + ' ' + r.getContentText().replace(/\s+/g, ' ').slice(0, 160);
+    console.error('verifyToken: ' + VERIFY_ERR);
+    return verifyTokenViaFirestore(token);   // API key bị chặn / lỗi tạm thời → xác minh bằng Firestore (không cần API key)
+  }
   const users = JSON.parse(r.getContentText()).users;
+  if (!users || !users[0]) VERIFY_ERR = '200 nhưng không có user';
   return users && users[0] ? users[0] : null;
+}
+// Phương án dự phòng: đọc hồ sơ của chính người gọi từ Firestore bằng token của họ. Firestore tự kiểm tra chữ ký + hạn token và luật chỉ cho đọc đúng hồ sơ của mình
+// → trả 200 nghĩa là token thật, uid đúng. Không phụ thuộc API key nên không bị ảnh hưởng khi key bị giới hạn tên miền / API.
+function verifyTokenViaFirestore(token) {
+  try {
+    const part = String(token).split('.')[1];
+    if (!part) return null;
+    const p = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(part + '==='.slice((part.length + 3) % 4))).getDataAsString());
+    const uid = p.user_id || p.sub;
+    if (!uid || p.aud !== FIREBASE_PROJECT || p.iss !== 'https://securetoken.google.com/' + FIREBASE_PROJECT || p.exp * 1000 < Date.now()) { VERIFY_ERR += ' | jwt: sai project hoặc hết hạn'; return null; }
+    const r = UrlFetchApp.fetch(FS + 'users/' + uid, { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) { VERIFY_ERR += ' | firestore ' + r.getResponseCode() + ' ' + r.getContentText().replace(/\s+/g, ' ').slice(0, 100); return null; }
+    return { localId: uid, email: p.email || '' };
+  } catch (e) { VERIFY_ERR += ' | dự phòng lỗi: ' + String(e).slice(0, 80); return null; }
 }
 function verifyToken(token) { const u = verifyTokenInfo(token); return u ? u.localId : null; }
 

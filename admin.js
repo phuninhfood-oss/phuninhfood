@@ -1,9 +1,9 @@
-import { report, periodControl, metrics, note, dailyView, walletCredit, shipReport, shipMetrics, shipNote, shipDailyView, shipListView } from './revenue.js?v=20261208a';
-import { shopLink, copyText } from './shoplink.js?v=20261208a';
-import { fb, track, $, $$, esc, money, fmtTime, toDate, badge, payBadge, payText, STATUS, newestFirst, toast, menuEditorHtml, bindMenuEditor, readMenu, mapLink, imgUpHtml, bindImgUpload } from './panel.js?v=20261208a';
-import { parseWorkbook, parseShopsText } from './import-sheet.js?v=20261208a';
-import { readSheets, downloadShopTemplate } from './bulk.js?v=20261208a';
-import { isOpenNow, hoursText, hoursFormHtml, readHours, hoursFields, toMin } from './hours.js?v=20261208a';
+import { report, periodControl, metrics, note, dailyView, walletCredit, shipReport, shipMetrics, shipNote, shipDailyView, shipListView } from './revenue.js?v=20261208f';
+import { shopLink, copyText } from './shoplink.js?v=20261208f';
+import { fb, track, $, $$, esc, money, fmtTime, toDate, badge, payBadge, payText, STATUS, newestFirst, toast, menuEditorHtml, bindMenuEditor, readMenu, mapLink, imgUpHtml, bindImgUpload } from './panel.js?v=20261208f';
+import { parseWorkbook, parseShopsText } from './import-sheet.js?v=20261208f';
+import { readSheets, downloadShopTemplate } from './bulk.js?v=20261208f';
+import { isOpenNow, hoursText, hoursFormHtml, readHours, hoursFields, toMin } from './hours.js?v=20261208f';
 
 const SAMPLE = [
   { name:'Phở Bò Tam Nông', cat:'Phở • Món Việt', group:['Phở', 'Món Việt'], desc:'Phở bò gia truyền.', img:'pho.jpg', eta:'15 - 25 phút', shipFee:15000, freeShipMin:100000, sale:0, open:true, menu:[{ name:'Phở bò tái nạm', price:55000, available:true }, { name:'Trà đá', price:10000, available:true }] },
