@@ -50,7 +50,7 @@ const clearTracked = () => { while (unsubs.length) { try { unsubs.pop()(); } cat
 /* start({title, roles, render(main, profile)}) */
 export function start({ title, roles, render }) {
   const app = $('#app');
-  document.title = title + ' – Phù Ninh Food';
+  document.title = title + ' – Tam Nông Ăn Gì ?';
   if (!fb.configured) {
     app.innerHTML = `<div class="login"><div class="card"><h3>Chưa cấu hình Firebase</h3><p class="muted" style="margin-top:8px">Mở file <b>firebase-config.js</b> và dán thông tin project Firebase của bạn vào, rồi tải lại trang. Xem hướng dẫn trong <b>HUONG-DAN.md</b>.</p></div></div>`;
     return;
@@ -87,14 +87,14 @@ export function start({ title, roles, render }) {
    panels = [{key, title, roles, render}] ; Admin thấy cả 3 giao diện và có ô chuyển nhanh. */
 export function startPortal(panels) {
   const app = $('#app');
-  document.title = 'Đăng nhập quản lý – Phù Ninh Food';
+  document.title = 'Đăng nhập quản lý – Tam Nông Ăn Gì ?';
   if (!fb.configured) {
     app.innerHTML = `<div class="login"><div class="card"><h3>Chưa cấu hình Firebase</h3><p class="muted" style="margin-top:8px">Mở file <b>firebase-config.js</b> và dán thông tin project Firebase của bạn vào, rồi tải lại trang. Xem hướng dẫn trong <b>HUONG-DAN.md</b>.</p></div></div>`;
     return;
   }
   const store = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
   const loginView = (msg = '') => {
-    document.title = 'Đăng nhập quản lý – Phù Ninh Food';
+    document.title = 'Đăng nhập quản lý – Tam Nông Ăn Gì ?';
     app.innerHTML = `<div class="login"><div class="card"><h3 style="font-size:17px">Đăng nhập quản lý</h3><p class="muted">Dành cho Admin, Nhà bán hàng và Shipper. Hệ thống tự mở đúng trang theo tài khoản của bạn.</p>
       <form id="lf"><label class="f">Số điện thoại<input type="tel" name="p" inputmode="numeric" autocomplete="username" required></label>
       <label class="f">Mật khẩu<input type="password" name="w" autocomplete="current-password" required></label>
@@ -106,7 +106,7 @@ export function startPortal(panels) {
     });
   };
   const deniedView = p => {
-    document.title = 'Chưa có quyền – Phù Ninh Food';
+    document.title = 'Chưa có quyền – Tam Nông Ăn Gì ?';
     app.innerHTML = `<div class="login"><div class="card"><h3>Chưa có quyền truy cập</h3>
       <p class="muted" style="margin:8px 0">Tài khoản <b>${esc(p?.phone || '')}</b> (vai trò hiện tại: <b>${esc(p?.role || 'chưa có hồ sơ')}</b>) chưa được cấp quyền quản lý. Hãy nhờ Admin cấp quyền Nhà bán hàng hoặc Shipper.</p>
       <button class="btn gray" id="lo">Đăng xuất</button> <a class="btn o" href="./">Về website</a></div></div>`;
@@ -122,10 +122,10 @@ export function startPortal(panels) {
       clearTracked();
       const cur = mine.find(x => x.key === key) || mine[0];
       store.set('panel', cur.key);
-      document.title = cur.title + ' – Phù Ninh Food';
+      document.title = cur.title + ' – Tam Nông Ăn Gì ?';
       const sw = mine.length > 1 ? `<select id="sw" aria-label="Chuyển giao diện" style="font-weight:600;font-size:14px;padding:6px 8px;border-radius:8px;border:0">${mine.map(x => `<option value="${x.key}" ${x.key === cur.key ? 'selected' : ''}>${esc(x.title)}</option>`).join('')}</select>` : '';
       document.body.dataset.panel = cur.key;
-      const foot = cur.key === 'admin' ? '' : `<footer class="pfoot"><div class="pf-brand"><b>Phù Ninh Food</b><span>${cur.key === 'shipper' ? 'Cổng dành cho Shipper' : 'Cổng dành cho Nhà bán hàng'}</span></div><div class="pf-links"><a href="./">Về website</a><a href="https://phuninhfood.vn" target="_blank" rel="noopener">phuninhfood.vn</a></div><div class="pf-copy">© ${new Date().getFullYear()} Phù Ninh Food · Mọi quyền được bảo lưu</div></footer>`;
+      const foot = cur.key === 'admin' ? '' : `<footer class="pfoot"><div class="pf-brand"><b>Tam Nông Ăn Gì ?</b><span>${cur.key === 'shipper' ? 'Cổng dành cho Shipper' : 'Cổng dành cho Nhà bán hàng'}</span></div><div class="pf-links"><a href="./">Về website</a><a href="https://phuninhfood.vn" target="_blank" rel="noopener">phuninhfood.vn</a></div><div class="pf-copy">© ${new Date().getFullYear()} Tam Nông Ăn Gì ? · Mọi quyền được bảo lưu</div></footer>`;
       app.innerHTML = `<div class="top"><span class="av" aria-hidden="true">${esc(String(p.name || '?').trim().charAt(0).toUpperCase())}</span><h1>${esc(cur.title)}<small>${esc(p.name || '')} · ${esc(p.phone || '')}</small></h1>${sw}<a href="./">Website</a><button id="lo">Đăng xuất</button></div><div id="body"></div>${foot}`;
       $('#lo').onclick = () => fb.logout();
       if (sw) $('#sw').onchange = e => show(e.target.value);

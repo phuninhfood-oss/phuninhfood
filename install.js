@@ -41,11 +41,11 @@
         ? `<div class="sub">Trình duyệt trong Zalo/Facebook không cài được app. Hãy mở bằng Safari:</div>${row(1, 'Bấm nút <b>⋯</b> hoặc <b>Chia sẻ</b> góc màn hình')}${row(2, 'Chọn <b>Mở bằng Safari</b>')}${row(3, `Trong Safari bấm ${SHARE_SVG} → <b>Thêm vào MH chính</b>`)}`
         : `<div class="sub">Trình duyệt trong Zalo/Facebook không cài được app. Hãy mở bằng Chrome:</div>${row(1, 'Bấm nút <b>⋮</b> hoặc <b>⋯</b> góc màn hình')}${row(2, 'Chọn <b>Mở bằng trình duyệt</b> / <b>Mở bằng Chrome</b>')}${row(3, 'Bấm lại <b>Tải App</b> để cài')}`;
     } else if (isIOS) {
-      body = `<div class="sub">iPhone cài theo 2 bước (Apple không cho web tự cài):</div>${row(1, `Bấm nút <b>Chia sẻ</b> ${SHARE_SVG} ở thanh dưới của Safari`)}${row(2, 'Kéo xuống chọn <b>Thêm vào MH chính</b> → bấm <b>Thêm</b>')}<div class="ia-note">Icon “Phù Ninh Food” sẽ hiện ngay trên màn hình chính.</div>`;
+      body = `<div class="sub">iPhone cài theo 2 bước (Apple không cho web tự cài):</div>${row(1, `Bấm nút <b>Chia sẻ</b> ${SHARE_SVG} ở thanh dưới của Safari`)}${row(2, 'Kéo xuống chọn <b>Thêm vào MH chính</b> → bấm <b>Thêm</b>')}<div class="ia-note">Icon “Tam Nông Ăn Gì ?” sẽ hiện ngay trên màn hình chính.</div>`;
     } else {
       body = `<div class="sub">Làm theo 2 bước:</div>${row(1, 'Bấm nút <b>⋮</b> (3 chấm) góc trên của trình duyệt')}${row(2, 'Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>')}<div class="ia-note">Nếu không thấy mục này, có thể ứng dụng đã được cài trên máy bạn.</div>`;
     }
-    return `<div class="grab"></div><h3>Tải app Phù Ninh Food</h3>${body}<button class="sheet-btn" data-ia-close>Đã hiểu</button>`;
+    return `<div class="grab"></div><h3>Tải app Tam Nông Ăn Gì ?</h3>${body}<button class="sheet-btn" data-ia-close>Đã hiểu</button>`;
   }
 
   function openHelp() {

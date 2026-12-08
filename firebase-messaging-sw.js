@@ -23,7 +23,7 @@ const messaging = firebase.messaging();
 messaging.onBackgroundMessage(payload => {
   const n = (payload && payload.notification) || {};
   const d = (payload && payload.data) || {};
-  const title = n.title || 'Phù Ninh Food';
+  const title = n.title || 'Tam Nông Ăn Gì ?';
   const body = n.body || d.body || '';
   return self.registration.showNotification(title, {
     body: body,

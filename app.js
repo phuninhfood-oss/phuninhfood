@@ -1,5 +1,5 @@
 /* ============================================================
-   Phù Ninh Food – Web app (HTML/CSS/JS thuần, không cần build)
+   Tam Nông Ăn Gì ? – Web app (HTML/CSS/JS thuần, không cần build)
    Chỉnh dữ liệu ở phần DATA bên dưới.
    ============================================================ */
 (() => {
@@ -96,7 +96,7 @@
 
   /* ---------------- DATA ---------------- */
   let SHOPS = [
-    { id:'pho', name:'Phở Bò Phù Ninh', cat:'Phở • Món Việt', homeCat:'Phở • Việt Nam', img:'pho.jpg', rate:4.8, rc:'320+', eta:'15 - 25 phút', ship:'30K', sale:0, group:['Phở','Món Việt'], desc:'Phở bò gia truyền, nước dùng ninh xương 12 tiếng.', menu:[['Phở bò tái nạm',55000],['Phở bò chín',50000],['Phở gà',45000],['Trà đá',10000]] },
+    { id:'pho', name:'Phở Bò Tam Nông', cat:'Phở • Món Việt', homeCat:'Phở • Việt Nam', img:'pho.jpg', rate:4.8, rc:'320+', eta:'15 - 25 phút', ship:'30K', sale:0, group:['Phở','Món Việt'], desc:'Phở bò gia truyền, nước dùng ninh xương 12 tiếng.', menu:[['Phở bò tái nạm',55000],['Phở bò chín',50000],['Phở gà',45000],['Trà đá',10000]] },
     { id:'comtam', name:'Cơm Tấm Minh Tâm', cat:'Cơm • Món Việt', homeCat:'Cơm • Món Việt', img:'comtam.jpg', rate:4.7, rc:'210+', eta:'20 - 30 phút', ship:'30K', sale:15, group:['Cơm','Món Việt'], desc:'Cơm tấm sườn nướng than hoa, bì chả đầy đủ.', menu:[['Cơm tấm sườn nướng',50000],['Cơm tấm sườn bì chả',60000],['Cơm tấm gà nướng',55000],['Trà tắc',10000]] },
     { id:'trasua', name:'Trà Sữa Tea & More', cat:'Đồ uống • Trà sữa', homeCat:'Đồ uống • Trà sữa', img:'trasua.jpg', rate:4.6, rc:'180+', eta:'15 - 25 phút', ship:'25K', sale:10, group:['Đồ uống','Trà sữa'], desc:'Trà sữa trân châu đường đen và các loại topping tự nấu.', menu:[['Trà sữa trân châu đường đen',45000],['Trà sữa matcha',48000],['Trà đào cam sả',42000],['Bánh flan',15000]] },
     { id:'banhmi', name:'Bánh Mì Sáu Hương', cat:'Bánh mì • Ăn vặt', homeCat:'Bánh mì • Ăn vặt', img:'banhmi.jpg', rate:4.5, rc:'120+', eta:'15 - 20 phút', ship:'20K', sale:0, group:['Ăn vặt','Bánh mì'], desc:'Bánh mì nóng giòn, pate nhà làm, nhân thịt nướng thơm lừng.', menu:[['Bánh mì thịt nướng',25000],['Bánh mì pate trứng',20000],['Bánh mì chả cá',22000]] },
@@ -120,16 +120,16 @@
   })();
 
   let NOTICES = [
-    { id:1, type:'order', title:'Đơn hàng đã được xác nhận', body:'<b>Phở Bò Phù Ninh</b> đã xác nhận đơn hàng của bạn. Món ăn đang được chuẩn bị!', time:'2 phút trước', img:'pho.jpg', unread:true },
+    { id:1, type:'order', title:'Đơn hàng đã được xác nhận', body:'<b>Phở Bò Tam Nông</b> đã xác nhận đơn hàng của bạn. Món ăn đang được chuẩn bị!', time:'2 phút trước', img:'pho.jpg', unread:true },
     { id:2, type:'order', title:'Tài xế đang giao hàng', body:'Đơn hàng của bạn đang trên đường đến. Dự kiến giao trong 8 phút nữa.', time:'12 phút trước', img:'n-driver.jpg', unread:true },
-    { id:3, type:'promo', title:'Ưu đãi dành riêng cho bạn', body:'Giảm 30K cho đơn từ 100K. Áp dụng cho tất cả quán ăn tại Phù Ninh. Đặt món ngay!', time:'1 giờ trước', img:'n-30k.jpg', unread:true },
+    { id:3, type:'promo', title:'Ưu đãi dành riêng cho bạn', body:'Giảm 30K cho đơn từ 100K. Áp dụng cho tất cả quán ăn tại Tam Nông. Đặt món ngay!', time:'1 giờ trước', img:'n-30k.jpg', unread:true },
     { id:4, type:'order', title:'Đơn hàng đã giao thành công', body:'Đơn hàng từ <b>Cơm Tấm Minh Tâm</b> đã được giao thành công. Cảm ơn bạn đã đặt món!', time:'3 giờ trước', img:'comtam.jpg' },
     { id:5, type:'promo', title:'Ưu đãi mới cho cuối tuần', body:'Nhập mã <b>CUOITUAN</b> giảm 20K cho đơn từ 80K. Thời gian áp dụng: 11/05 - 12/05.', time:'1 ngày trước', img:'n-gift.jpg' },
     { id:6, type:'system', title:'Cập nhật chính sách bảo mật', body:'Chúng tôi đã cập nhật Chính sách quyền riêng tư nhằm bảo vệ tốt hơn thông tin của bạn.', time:'2 ngày trước', svg:'shieldBig' },
     { id:7, type:'system', title:'Đăng nhập từ thiết bị mới', body:'Tài khoản của bạn vừa được đăng nhập trên thiết bị mới. Nếu không phải bạn, vui lòng đổi mật khẩu.', time:'3 ngày trước', svg:'bellAlert' },
   ];
 
-  const AREAS = ['Phù Ninh, Phú Thọ','Thị trấn Phong Châu','Xã Phú Mỹ','Xã Tiên Phú','Xã Trạm Thản','Xã Bảo Thanh','Xã Trung Giáp'];
+  const AREAS = ['Tam Nông, Phú Thọ','Thị trấn Phong Châu','Xã Phú Mỹ','Xã Tiên Phú','Xã Trạm Thản','Xã Bảo Thanh','Xã Trung Giáp'];
   const DEMO = { name:'Nguyễn Thị Mai', phone:'0901234567', pass:'123456' };
   /* Chế độ LIVE = đã điền firebase-config.js → dùng dữ liệu thật; chưa điền → chạy DEMO với dữ liệu mẫu ở trên */
   let LIVE = false, FB = null, BANK = null, PROMOS = [], CONTACT = { hotline:'0900 000 000', email:'phuninhfood@gmail.com', zalo:'' };
@@ -274,7 +274,7 @@
 
   const bellBtn = () => `<button class="bell" data-go="notifications" aria-label="Thông báo">${ic("bell")}${unreadCount() ? "<i></i>" : ""}</button>`;
   const locBtn = () => `<button class="loc" data-act="area">${fx.pinF}<span>${esc(S.area)}</span>${ic('chevDown')}</button>`;
-  const logo = (size = '') => `<span class="logo-wrap"><span class="logo ${size}"><span class="l1">Phù Ninh</span><span class="l2">Ăn Gì?</span></span><span class="logo-fork" style="${size === 'sm' ? 'width:28px;height:42px;right:-24px' : ''}">${fx.fork}</span></span>`;
+  const logo = (size = '') => `<span class="logo-wrap"><span class="logo ${size}"><span class="l1">Tam Nông</span><span class="l2">Ăn Gì ?</span></span><span class="logo-fork" style="${size === 'sm' ? 'width:28px;height:42px;right:-24px' : ''}">${fx.fork}</span></span>`;
 
   const shopTags = s => `<div class="tags">${s.open === false ? `<span class="tag sale">${closedNote(s)}</span>` : ''}${s.featured ? '<span class="tag feat">Nổi bật</span>' : ''}${s.hot ? '<span class="tag hot">Bán chạy</span>' : ''}${s.isNew ? '<span class="tag new">Quán mới</span>' : ''}${s.freeShipAll || s.ship ? '<span class="tag ship">Freeship</span>' : ''}${s.sale ? `<span class="tag sale">Giảm ${s.sale}%</span>` : ''}${platPctOf(s) > 0 && s.open !== false && sectorOf(s) !== 'service' ? `<span class="tag ship">+${platPctOf(s)}% đặt online</span>` : ''}</div>`;
   const kmOf = s => (NEAR.loc && s.lat != null && s.lng != null) ? haverKm(NEAR.loc, { lat:s.lat, lng:s.lng }) : (s._km != null ? s._km : null);
@@ -287,7 +287,7 @@
     food:    { t:'Đồ ăn', img:'cat-food.png', ph:'Bạn muốn ăn gì hôm nay?', head:'Quán ngon quanh bạn', cats:['Tất cả','Gần tôi','Freeship','Đang mở','Đánh giá 4.5+','Nổi bật','Bán chạy','Quán mới','Cơm','Phở','Bún','Đồ uống','Ăn vặt','Lẩu'], empty:'Các quán sẽ sớm có mặt ở đây.' },
     fresh:   { t:'Thực phẩm sống', img:'cat-fresh.png', ph:'Bạn muốn mua gì hôm nay?', head:'Thực phẩm tươi sống', cats:['Tất cả','Gần tôi','Nổi bật','Bán chạy','Quán mới','Thịt','Cá','Hải sản','Rau củ','Trứng'], empty:'Mục Thực phẩm sống sẽ sớm ra mắt.' },
     fashion: { t:'Thời trang', img:'icon-fashion.png', ph:'Bạn muốn tìm cửa hàng nào?', head:'Cửa hàng thời trang', cats:['Tất cả','Gần tôi','Nổi bật','Quán mới','Nữ','Nam','Trẻ em','Phụ kiện'], empty:'Mục Thời trang sẽ sớm ra mắt.' },
-    service: { t:'Dịch vụ khác', img:'cat-service.png', ph:'Bạn cần dịch vụ gì?', head:'Dịch vụ tại Phù Ninh', cats:['Tất cả','Gần tôi','Nổi bật','Quán mới','Chụp ảnh','Makeup','Cúng - Lễ','Khác'], empty:'Các dịch vụ sẽ sớm có mặt ở đây.' },
+    service: { t:'Dịch vụ khác', img:'cat-service.png', ph:'Bạn cần dịch vụ gì?', head:'Dịch vụ tại Tam Nông', cats:['Tất cả','Gần tôi','Nổi bật','Quán mới','Chụp ảnh','Makeup','Cúng - Lễ','Khác'], empty:'Các dịch vụ sẽ sớm có mặt ở đây.' },
   };
   const sectorOf = s => (s && SECTORS[s.sector] ? s.sector : 'food');
   const SERVICES = Object.keys(SECTORS).map((k, i) => ({ k, t:SECTORS[k].t, img:SECTORS[k].img }));
@@ -309,7 +309,7 @@
   const bannerInner = () => {
     const L = bannerSlides(), i = S.home.slide % L.length, s = L[i];
     return `<div class="pic" style="background-image:url(banner-food.jpg)"></div>
-        <div class="txt"><small>PHÙ NINH ƯU ĐÃI</small><h3 id="b-text">${esc(s.l1)}</h3><p>${esc(s.l2)}</p></div>
+        <div class="txt"><small>TAM NÔNG ƯU ĐÃI</small><h3 id="b-text">${esc(s.l1)}</h3><p>${esc(s.l2)}</p></div>
         <button class="cta" ${s.shop ? `data-shop="${s.shop}"` : 'data-act="order-now"'}>Đặt ngay ${ic('chevRight')}</button>
         ${s.shop && s.off ? `<span class="off">-${s.off}%</span>` : ''}
         <div class="dots">${L.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`;
@@ -405,7 +405,7 @@
     list.innerHTML = shopListHtml();
     const ex = $('#tn-extra'); if (ex) ex.innerHTML = tnExtra();
   }
-  /* ---- Giao diện Phù Ninh: danh mục, "Hôm nay ăn gì?", "Quán hot", nút quay "Ăn gì?" ---- */
+  /* ---- Giao diện Tam Nông: danh mục, "Hôm nay ăn gì?", "Quán hot", nút quay "Ăn gì?" ---- */
   const TN_CATS = [
     { k:'food', t:'Đồ ăn', c:'rose' }, { k:'fresh', t:'Thực phẩm', c:'green' },
     { act:'svc-delivery', t:'Giao hàng', c:'amber' }, { k:'service', t:'Dịch vụ khác', c:'blue' },
@@ -655,7 +655,7 @@
           <div class="body"><span class="status ${st.cls}">${st.icon}${o.label || st.label}</span>
             <h3>${s.name}</h3><div class="code">Mã đơn: #${o.code}</div>
             <div class="items">${o.items.join('<br>')}</div>${payTag(o.raw || {})}<div class="price">${money(o.total)}</div>${rateLine(o)}${o.status === 'delivering' && o.shipperName ? `<div class="shipper-line">🛵 Tài xế <b>${o.shipperName}</b> đã nhận đơn${o.shipperPhone ? ` · <a href="tel:${o.shipperPhone.replace(/\s/g, '')}">Gọi ${o.shipperPhone}</a>` : ''}</div>` : ''}
-            <div class="foot"><span>${ic('shop')}${s.group[0]} • Phù Ninh</span><span>${ic('clock')}${o.when}</span>${o.st === 'ship' ? `<span>${ic('truck')}Dự kiến 15 - 25 phút</span>` : ''}</div></div></div>
+            <div class="foot"><span>${ic('shop')}${s.group[0]} • Tam Nông</span><span>${ic('clock')}${o.when}</span>${o.st === 'ship' ? `<span>${ic('truck')}Dự kiến 15 - 25 phút</span>` : ''}</div></div></div>
         <div class="actions"><button class="btn-soft" data-detail="${o.code}">${ic('list')}Xem chi tiết</button>${second}</div></article>`;
     }).join('');
   }
@@ -826,7 +826,7 @@
         </div>
         <div class="group-title">Hỗ trợ &amp; Cài đặt</div>
         <div class="menu">
-          ${menuItem('reg-seller', ic('shop'), '', 'Đăng ký bán hàng', 'Mở quán của bạn trên Phù Ninh Food')}
+          ${menuItem('reg-seller', ic('shop'), '', 'Đăng ký bán hàng', 'Mở quán của bạn trên Tam Nông Ăn Gì ?')}
           ${menuItem('reg-driver', ic('truck'), '', 'Đăng ký tài xế', 'Trở thành tài xế giao hàng')}
           ${menuItem('help', ic('headset'), '', 'Trung tâm hỗ trợ', 'Giải đáp thắc mắc, liên hệ chúng tôi')}
           ${LIVE ? menuItem('pushset', ic('bell'), '', 'Thông báo đơn hàng', 'Nhận tin khi đơn đổi trạng thái') : ''}
@@ -837,17 +837,17 @@
       el.innerHTML = `
         <div class="hero" style="padding-bottom:50px"><div style="padding-top:34px"><div class="page-title" style="font-size:28px">Cá nhân</div><p class="page-sub">Đăng nhập để quản lý đơn hàng,<br>địa chỉ và ưu đãi của bạn</p></div></div>
         <div class="guest-card"><div class="guest-top"><div class="ghost">${fx.guestUser}</div>
-          <div><h2>Bạn chưa đăng nhập</h2><p>Đăng nhập hoặc đăng ký để trải nghiệm đầy đủ tính năng và nhận nhiều ưu đãi hấp dẫn từ Phù Ninh Food!</p></div></div>
+          <div><h2>Bạn chưa đăng nhập</h2><p>Đăng nhập hoặc đăng ký để trải nghiệm đầy đủ tính năng và nhận nhiều ưu đãi hấp dẫn từ Tam Nông Ăn Gì ?!</p></div></div>
           <div class="guest-btns"><button class="btn primary" data-auth="login">${ic('login')}Đăng nhập</button><button class="btn outline" data-auth="register">${ic('user')}Đăng ký</button></div></div>
         <div id="profile-hot">${hotSectionHtml('hot-all')}</div>
         <div class="group-title">Tiện ích khác</div>
         <div class="menu">
-          ${menuItem('reg-seller', ic('shop'), '', 'Đăng ký bán hàng', 'Mở quán của bạn trên Phù Ninh Food')}
+          ${menuItem('reg-seller', ic('shop'), '', 'Đăng ký bán hàng', 'Mở quán của bạn trên Tam Nông Ăn Gì ?')}
           ${menuItem('reg-driver', ic('truck'), '', 'Đăng ký tài xế', 'Trở thành tài xế giao hàng')}
           ${menuItem('help', ic('headset'), '', 'Trung tâm hỗ trợ', 'Giải đáp thắc mắc, liên hệ chúng tôi')}
           ${menuItem('policy', fx.gearBlue, 'blue', 'Chính sách &amp; Điều khoản', 'Xem các chính sách, điều khoản sử dụng')}
           ${LIVE ? '' : menuItem('lang', fx.globeP, 'purple', 'Ngôn ngữ', 'Lựa chọn ngôn ngữ ứng dụng')}
-          ${menuItem('contact', fx.phoneO, 'orange', 'Liên hệ', 'Kết nối với Phù Ninh Food')}
+          ${menuItem('contact', fx.phoneO, 'orange', 'Liên hệ', 'Kết nối với Tam Nông Ăn Gì ?')}
           ${LIVE ? '' : menuItem('notif', fx.bellR, 'red', 'Cài đặt thông báo', 'Quản lý thông báo và nhận ưu đãi')}
         </div><div class="pad-bottom"></div>`;
     }
@@ -871,7 +871,7 @@
           <div class="social"><button type="button" data-social="Google">${fx.google}Google</button><button type="button" data-social="Facebook">${fx.facebook}Facebook</button><button type="button" data-social="Apple">${fx.apple}Apple</button></div>`}
         </form>
       </div>
-      <div class="reg-card" id="reg-card"><h2>Đăng ký tài khoản</h2><p>Tạo tài khoản để khám phá nhiều món ngon tại Phù Ninh</p>
+      <div class="reg-card" id="reg-card"><h2>Đăng ký tài khoản</h2><p>Tạo tài khoản để khám phá nhiều món ngon tại Tam Nông</p>
         <form id="reg-form" novalidate>
           ${field(fx.userF, 'Họ và tên', 'text', 'rname')}
           ${field(fx.phoneF, 'Số điện thoại', 'tel', 'rphone')}
@@ -1124,7 +1124,7 @@
     const ship = shipBase + night + wx;                  // khách trả
     const shipFull = q.mode === 'need-loc' ? 0 : q.fee + night + wx;   // tiền ship thật shipper nhận
     const shopShip = Math.max(0, shipFull - ship);       // quán hỗ trợ (freeship): quán trả cho shipper, khách không thấy
-    // voucher vận chuyển: giảm vào phần khách phải trả; shipper vẫn nhận đủ shipFull, phần chênh do Phù Ninh Food chịu (không tính vào quán)
+    // voucher vận chuyển: giảm vào phần khách phải trả; shipper vẫn nhận đủ shipFull, phần chênh do Tam Nông Ăn Gì ? chịu (không tính vào quán)
     const shipPromo = q.mode === 'need-loc' ? null : findPromo(scode, sub, 'ship');
     const shipVoucherOff = shipPromo ? Math.min(ship, shipPromo.full ? ship : promoValue(shipPromo, ship)) : 0;
     return { sub, disc, promo, promoOff, platOff, platPct, ship, shipPromo, shipVoucherOff, shipBase, night, wx, shipFull, shopShip, shipMode:q.mode, km:q.km, extraKm:q.extraKm, freeBase:hit, freeAll:hit && !!s.freeShipAll, toFree:(s.freeShipMin && !hit) ? s.freeShipMin - sub : 0, freeAllShop:!!s.freeShipAll, total:sub - disc - promoOff - platOff + ship - shipVoucherOff };
@@ -1220,7 +1220,7 @@
         ${c.disc ? `<div class="co-row off"><span>Giảm giá quán (${s.sale}%)</span><b>-${money(c.disc)}</b></div>` : ''}
         ${c.promoOff ? `<div class="co-row off"><span>Mã ${esc(c.promo.code)}</span><b>-${money(c.promoOff)}</b></div>` : ''}
         ${c.shipVoucherOff ? `<div class="co-row off"><span>🚚 Voucher vận chuyển ${esc(c.shipPromo.code)}</span><b>-${money(c.shipVoucherOff)}</b></div>` : ''}
-        ${c.platOff ? `<div class="co-row off"><span>🎁 Ưu đãi Phù Ninh Food (${c.platPct}%)</span><b>-${money(c.platOff)}</b></div>` : ''}
+        ${c.platOff ? `<div class="co-row off"><span>🎁 Ưu đãi Tam Nông Ăn Gì ? (${c.platPct}%)</span><b>-${money(c.platOff)}</b></div>` : ''}
         ${c.shipMode === 'need-loc' ? `<div class="co-row"><span>Phí giao hàng</span><b style="color:var(--orange)">${CART.manual ? 'Shipper báo sau' : 'Chia sẻ vị trí để tính'}</b></div>${CART.manual ? `<div class="co-hint" style="margin:-2px 0 4px">Phí ship tính theo quãng đường: ${money(SHIPCFG.base)} cho ${String(SHIPCFG.baseKm).replace('.', ',')} km đầu, +${money(SHIPCFG.perKm)} mỗi km tiếp theo. Shipper báo phí chính xác khi có vị trí, bạn trả khi nhận hàng.</div>` : ''}`
           : `<div class="co-row"><span>Phí giao hàng${c.shipMode === 'km' ? ` <small>· ${String(c.km).replace('.', ',')} km</small>` : ''}</span><b>${c.shipBase ? money(c.shipBase) : 'Miễn phí'}</b></div>`}
         ${c.night ? `<div class="co-row"><span>Phụ phí ship đêm <small>· ${NIGHT.from}h - ${NIGHT.to}h</small></span><b>${money(c.night)}</b></div>` : ''}
@@ -1413,7 +1413,7 @@
         ${inp('cod', 'Thu hộ tiền hàng (đ) – để trống nếu không thu', SV.cod, '0', 'text')}${lab('Ai trả phí giao hàng?')}${chips('payer', [['sender', 'Người gửi (tôi)'], ['receiver', 'Người nhận']], SV.payer)}${inp('note', 'Ghi chú cho shipper', SV.note, 'VD: hàng dễ vỡ, gọi trước khi đến')}</section>`
     : `
       <section class="co-card"><div class="co-title">Bạn cần mua gì?</div><label class="co-f"><span>Danh sách cần mua <i>*</i></span><textarea id="sv-list" rows="4" placeholder="Mỗi món một dòng. VD: 2 kg cam&#10;1 chai nước mắm">${esc(SV.list)}</textarea></label>${lab('Tiền hàng dự kiến (shipper ứng trước tối đa)')}${chips('budget', BUDGETS.map((x, i) => [i, money(x)]), SV.budget)}</section>
-      <section class="co-card"><div class="co-title">Mua ở đâu</div>${inp('store', 'Tên cửa hàng / chợ', SV.store, 'VD: Chợ Phù Ninh', 'text', true)}${loc('pick', 'Ghim vị trí nơi mua trên bản đồ')}</section>
+      <section class="co-card"><div class="co-title">Mua ở đâu</div>${inp('store', 'Tên cửa hàng / chợ', SV.store, 'VD: Chợ Tam Nông', 'text', true)}${loc('pick', 'Ghim vị trí nơi mua trên bản đồ')}</section>
       <section class="co-card"><div class="co-title">Giao tới</div>${loc('drop', 'Ghim vị trí nhận hàng trên bản đồ')}${inp('daddr', 'Địa chỉ nhận hàng', SV.daddr, 'Số nhà, thôn/xóm…', 'text', true)}${inp('note', 'Ghi chú cho shipper', SV.note, 'VD: chọn quả chín, gọi trước khi đến')}</section>`;
     const cod = +digits(SV.cod) || 0;
     const sum = !q ? `<div class="co-hint">${D ? 'Ghim điểm lấy hàng và điểm giao trên bản đồ' : 'Ghim nơi mua và nơi nhận trên bản đồ'} để xem phí ngay.</div>`
@@ -1526,7 +1526,7 @@
     try { const j = await jget(`https://rsapi.goong.io/geocode?address=${encodeURIComponent(q)}&api_key=${GOONG.api}`); const l = j.results && j.results[0] && j.results[0].geometry.location; return l ? { lat:l.lat, lng:l.lng } : null; } catch (e) { return null; }
   }
   async function geocodeFree(q) {
-    const withArea = /phú thọ|phu tho/i.test(q) ? q : q + ', Phù Ninh, Phú Thọ';
+    const withArea = /phú thọ|phu tho/i.test(q) ? q : q + ', Tam Nông, Phú Thọ';
     const tryNom = async t => { try { const j = await jget('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=vn&accept-language=vi&viewbox=105.15,21.45,105.45,21.2&q=' + encodeURIComponent(t)); return j[0] ? { lat:+j[0].lat, lng:+j[0].lon } : null; } catch (e) { return null; } };
     const tryPho = async t => { try { const j = await jget('https://photon.komoot.io/api/?limit=1&lat=21.32&lon=105.31&q=' + encodeURIComponent(t)); const c = j.features && j.features[0] && j.features[0].geometry.coordinates; return c ? { lat:c[1], lng:c[0] } : null; } catch (e) { return null; } };
     return (await tryNom(withArea)) || (await tryPho(withArea)) || (await tryNom(q)) || (await tryPho(q));
@@ -1743,7 +1743,7 @@
 
   const POLICY = {
     terms: ['Điều khoản sử dụng', [
-      'Phù Ninh Food là nền tảng kết nối khách hàng với các quán ăn và tài xế giao hàng tại Phù Ninh, Phú Thọ.',
+      'Tam Nông Ăn Gì ? là nền tảng kết nối khách hàng với các quán ăn và tài xế giao hàng tại Tam Nông, Phú Thọ.',
       'Giá món do từng quán niêm yết. Phí giao hàng tính theo khoảng cách từ quán đến vị trí bạn chia sẻ và được hiển thị rõ trước khi bạn bấm đặt đơn.',
       'Thanh toán bằng tiền mặt cho tài xế khi nhận hàng, hoặc chuyển khoản qua mã QR khi hệ thống có bật. Đơn chuyển khoản được xác nhận khi Admin nhận được tiền; nhập đúng số tiền và nội dung (mã đơn) để được xác nhận nhanh.',
       'Bạn có thể tự hủy đơn khi chưa có tài xế nhận. Sau đó, vui lòng liên hệ hỗ trợ để được xử lý.',
@@ -1857,8 +1857,8 @@
       const seller = k === 'reg-seller', zl = zaloLink();
       const who = (S.user && (S.user.name || S.user.phone)) ? ` Tên: ${S.user.name || '...'}${S.user.phone ? ' - SĐT: ' + S.user.phone : ''}.` : '';
       const msg = seller
-        ? `Chào Admin Phù Ninh Food, mình muốn đăng ký BÁN HÀNG trên web.${who} Tên quán: ... Địa chỉ quán: ... Món bán chính: ... Nhờ Admin hướng dẫn giúp mình. Cảm ơn!`
-        : `Chào Admin Phù Ninh Food, mình muốn đăng ký làm TÀI XẾ giao hàng.${who} Họ tên: ... Số điện thoại: ... Khu vực chạy: ... Loại xe và biển số: ... Nhờ Admin hướng dẫn giúp mình. Cảm ơn!`;
+        ? `Chào Admin Tam Nông Ăn Gì ?, mình muốn đăng ký BÁN HÀNG trên web.${who} Tên quán: ... Địa chỉ quán: ... Món bán chính: ... Nhờ Admin hướng dẫn giúp mình. Cảm ơn!`
+        : `Chào Admin Tam Nông Ăn Gì ?, mình muốn đăng ký làm TÀI XẾ giao hàng.${who} Họ tên: ... Số điện thoại: ... Khu vực chạy: ... Loại xe và biển số: ... Nhờ Admin hướng dẫn giúp mình. Cảm ơn!`;
       if (!zl) return openSheet(`<h3>${seller ? 'Đăng ký bán hàng' : 'Đăng ký tài xế'}</h3><p style="margin:8px 0 4px;color:var(--ink-2);line-height:1.5">Vui lòng liên hệ Admin để đăng ký.</p>${contactOpts()}`);
       try { navigator.clipboard.writeText(msg).catch(() => {}); } catch (e) {}
       toast('Đã sao chép lời nhắn. Dán vào Zalo rồi gửi cho Admin nhé!');
@@ -1866,7 +1866,7 @@
       window.open(u, '_blank', 'noopener');
       return;
     }
-    if (k === 'contact') return openSheet(`<h3>Liên hệ Phù Ninh Food</h3>${contactOpts()}`);
+    if (k === 'contact') return openSheet(`<h3>Liên hệ Tam Nông Ăn Gì ?</h3>${contactOpts()}`);
     if (k === 'notif' || k === 'settings') return openSheet(`<h3>${k === 'notif' ? 'Cài đặt thông báo' : 'Cài đặt'}</h3>${['Thông báo đơn hàng','Thông báo ưu đãi','Thông báo hệ thống'].map(x => `<div class="row-kv"><span>${x}</span><b style="color:var(--green-d)">Bật</b></div>`).join('')}`);
     if (k === 'policy') return policySheet('both');
     if (k === 'help') return openSheet(`<h3>Trung tâm hỗ trợ</h3><p style="margin:8px 0 4px;color:var(--ink-2);line-height:1.5">Cần giúp đỡ về đơn hàng hoặc tài khoản? Nhắn trực tiếp cho chúng tôi.</p>${contactOpts()}`);
@@ -2023,7 +2023,7 @@
       return;
     }
     const name = (s._d && s._d.name) || 'quán này', url = shopUrl(s), grp = t.hasAttribute('data-spgroup');
-    const text = grp ? `Cùng đặt món nhóm tại ${name} nhé! Vào chọn món chung với mình:` : `Quán ${name} – đặt món online, giao tận nơi tại Phù Ninh:`;
+    const text = grp ? `Cùng đặt món nhóm tại ${name} nhé! Vào chọn món chung với mình:` : `Quán ${name} – đặt món online, giao tận nơi tại Tam Nông:`;
     if (navigator.share) { navigator.share({ title:name, text, url }).catch(() => {}); return; }
     (navigator.clipboard ? navigator.clipboard.writeText(text + ' ' + url) : Promise.reject()).then(() => toast('Đã sao chép link quán, gửi cho bạn bè nhé'), () => { try { prompt('Sao chép link dưới đây:', url); } catch (er) { /* bỏ qua */ } });
   });

@@ -6,7 +6,7 @@
 **Khách:** bấm link → thấy món, tên, tổng tiền → bấm **Chia sẻ vị trí** (chọn "Cho phép") → bấm **Gửi đơn**. Không cần đăng ký, đăng nhập hay nhập mật khẩu. Sau khi gửi, khách thấy màn hình theo dõi đơn (chờ nhận / đang giao / hoàn thành).
 
 ## Điều gì xảy ra sau khi khách gửi
-- Đơn tạo ra **giống hệt đơn đặt trên web**: cùng cách tính phí ship theo km, phụ phí đêm, thời tiết xấu, freeship, giảm giá quán và ưu đãi Phù Ninh Food.
+- Đơn tạo ra **giống hệt đơn đặt trên web**: cùng cách tính phí ship theo km, phụ phí đêm, thời tiết xấu, freeship, giảm giá quán và ưu đãi Tam Nông Ăn Gì ?.
 - **Admin, quán, shipper online** nhận báo đơn mới như bình thường (Gmail + Zalo + chuông trên trang quản lý). Shipper nhận đơn, Admin bù giảm giá, doanh thu, Google Sheet đều chạy như đơn thường.
 - Đơn có nhãn **📝 Quán tạo hộ** trong danh sách đơn của quán và ghi chú "(Quán tạo đơn hộ khách)" để shipper biết.
 - Thanh toán: **tiền mặt khi nhận hàng**.

@@ -1,5 +1,5 @@
 /**
- * GOOGLE APPS SCRIPT – Phù Ninh Food
+ * GOOGLE APPS SCRIPT – Tam Nông Ăn Gì ?
  * 1) Lưu ảnh lên Google Drive (admin / seller)
  * 2) Thông báo ĐƠN MỚI: gửi Gmail cho Admin + tin Zalo Bot cho Quán và Admin
  * 3) Admin ĐẶT LẠI MẬT KHẨU cho người dùng (cần file appsscript.json đi kèm, xem HUONG-DAN.md)
@@ -189,10 +189,10 @@ function uploadImage(body) {
 //   AI_PROVIDER     = muse | gemini   (tùy chọn; bỏ trống = muse nếu có MUSE_API_KEY, ngược lại gemini)
 //   AI_MAX_PER_6H   = số ảnh AI tối đa mỗi tài khoản / 6 giờ (mặc định 40)
 //   MUSE_MODEL / GEMINI_MODEL (tùy chọn; mặc định muse-image-1.0 / gemini-2.5-flash-image)
-const AI_PROMPT = 'You are given TWO images. Image 1 is a product photo from a fashion seller. Image 2 is the brand background template: a clean white studio scene with a round white podium with a thin gold ring at the bottom, soft white and gold silk curves, green leaves in the top-left and bottom-right corners, and the logo "Phù Ninh Food" with the website pill "phuninhfood.vn" in the top-right corner. ' +
+const AI_PROMPT = 'You are given TWO images. Image 1 is a product photo from a fashion seller. Image 2 is the brand background template: a clean white studio scene with a round white podium with a thin gold ring at the bottom, soft white and gold silk curves, green leaves in the top-left and bottom-right corners, and the logo "Tam Nông Ăn Gì ?" with the website pill "phuninhfood.vn" in the top-right corner. ' +
   'TASK: cut out the clothing / accessory from Image 1 (remove its original background completely) and place it on the podium of Image 2, centered, standing or displayed naturally on top of the podium, sized to fill roughly 60-70% of the frame height, with a soft realistic contact shadow on the podium. ' +
   'If a person is wearing the item in Image 1, keep the person and the garment together as one cut-out and place them on the podium. ' +
-  'STRICT RULES: keep the product EXACTLY the same: same shape, cut, color, pattern, print, logo, text and stitching; do not redesign, add or remove anything on the product. Keep the background of Image 2 EXACTLY as it is: same podium, same gold lines, same leaves, and the same logo and website text in the same top-right position, spelled exactly "Phù Ninh Food" and "phuninhfood.vn". ' +
+  'STRICT RULES: keep the product EXACTLY the same: same shape, cut, color, pattern, print, logo, text and stitching; do not redesign, add or remove anything on the product. Keep the background of Image 2 EXACTLY as it is: same podium, same gold lines, same leaves, and the same logo and website text in the same top-right position, spelled exactly "Tam Nông Ăn Gì ?" and "phuninhfood.vn". ' +
   'Match the lighting of the product to the bright studio lighting. Output one square 1:1 image. Do not add any other text, watermark, caption or extra objects.';
 
 // Ảnh nền thương hiệu (bg-fashion.jpg nằm cùng thư mục với website). Đổi địa chỉ bằng Script property BG_URL (VD: web Tam Nông dùng domain riêng).
@@ -521,7 +521,7 @@ function createSeller(body) {
 // AN TOÀN: chỉ áp dụng cho tài khoản chưa có hồ sơ (chưa có đơn, chưa có quyền gì) và đã tạo hơn 2 phút. SĐT đã có hồ sơ thật thì bị từ chối.
 function claimPhone(body) {
   const phone = String(body.phone || '').replace(/\D/g, ''), pass = String(body.password || ''), name = String(body.name || '').trim().slice(0, 100);
-  const TAKEN = 'Số điện thoại đã được đăng ký. Nếu quên mật khẩu, bấm "Quên mật khẩu?" hoặc liên hệ Phù Ninh Food qua Zalo.';
+  const TAKEN = 'Số điện thoại đã được đăng ký. Nếu quên mật khẩu, bấm "Quên mật khẩu?" hoặc liên hệ Tam Nông Ăn Gì ? qua Zalo.';
   if (!/^0\d{9}$/.test(phone)) return out({ ok: false, error: 'Số điện thoại gồm 10 số, bắt đầu bằng 0' });
   if (pass.length < 6 || pass.length > 64) return out({ ok: false, error: 'Mật khẩu từ 6 đến 64 ký tự' });
   if (name.length < 2) return out({ ok: false, error: 'Vui lòng nhập họ và tên' });
@@ -711,7 +711,7 @@ function statusMessage(order, st) {
     case 'ready': return { title: 'Món đã sẵn sàng 🛍', body: 'Đơn ' + c + ' đã làm xong, tài xế sẽ sớm tới lấy.' };
     case 'delivering': return { title: 'Shipper đã nhận đơn 🛵', body: (order.shipperName ? 'Tài xế ' + order.shipperName : 'Tài xế') + ' đã nhận đơn ' + c + ' và đang giao tới bạn.' + (order.shipperPhone ? ' SĐT tài xế: ' + order.shipperPhone + ' – bấm vào thông báo để mở đơn và gọi tài xế.' : '') };
     case 'done': return { title: 'Giao hàng thành công 🎉', body: 'Đơn ' + c + ' đã hoàn thành. Chúc bạn ngon miệng!' };
-    case 'cancelled': return { title: 'Đơn đã bị hủy', body: 'Đơn ' + c + ' đã bị hủy. Cần hỗ trợ hãy liên hệ Phù Ninh Food qua Zalo.' };
+    case 'cancelled': return { title: 'Đơn đã bị hủy', body: 'Đơn ' + c + ' đã bị hủy. Cần hỗ trợ hãy liên hệ Tam Nông Ăn Gì ? qua Zalo.' };
   }
   return null;
 }
@@ -897,7 +897,7 @@ function zaloText(order, shop, footer, hideCustomer, forShop) {
         + 'Phí ship khách trả cho shipper, không tính vào quán.\n'
       : 'Phí ship: ' + money(order.shipFee) + feeNote(order) + (order.shopShip ? ' | Quán hỗ trợ ship: ' + money(order.shopShip) : '') + (order.discount ? ' | Giảm: -' + money(order.discount) : '') + '\n'
         + 'TỔNG: ' + money(order.total) + ' (' + payLabel(order) + ')\n')
-    + (order.platformOff ? '🎁 Phù Ninh Food giảm cho khách ' + money(order.platformOff) + ' – quán VẪN NHẬN ĐỦ, Admin bù lại cuối ngày\n' : '')
+    + (order.platformOff ? '🎁 Tam Nông Ăn Gì ? giảm cho khách ' + money(order.platformOff) + ' – quán VẪN NHẬN ĐỦ, Admin bù lại cuối ngày\n' : '')
     + (hideCustomer ? '' : 'Khách: ' + (order.customerName || '') + ' – ' + (order.customerPhone || '') + '\n'
     + 'Giao đến: ' + (order.address || '') + '\n')
     + (order.note ? 'Ghi chú: ' + order.note + '\n' : '')
@@ -917,7 +917,7 @@ function sendOrderEmail(order, shop) {
     + '<table style="border-collapse:collapse;width:100%;border:1px solid #e5e7eb">' + rows
     + '<tr><td style="padding:4px 8px">Phí giao hàng' + feeNote(order) + '</td><td style="padding:4px 8px;text-align:right">' + money(order.shipFee) + '</td></tr>'
     + (order.discount ? '<tr><td style="padding:4px 8px">Giảm giá</td><td style="padding:4px 8px;text-align:right">-' + money(order.discount) + '</td></tr>' : '')
-    + (order.platformOff ? '<tr><td style="padding:4px 8px">🎁 Trong đó Phù Ninh Food chịu (bù cho quán)</td><td style="padding:4px 8px;text-align:right">' + money(order.platformOff) + '</td></tr>' : '')
+    + (order.platformOff ? '<tr><td style="padding:4px 8px">🎁 Trong đó Tam Nông Ăn Gì ? chịu (bù cho quán)</td><td style="padding:4px 8px;text-align:right">' + money(order.platformOff) + '</td></tr>' : '')
     + '<tr><td style="padding:4px 8px"><b>' + (order.type ? 'Phí' : 'Tổng') + '</b></td><td style="padding:4px 8px;text-align:right"><b>' + money(order.total) + '</b></td></tr></table>'
     + '<p><b>Khách:</b> ' + esc(order.customerName) + ' · <a href="tel:' + esc(order.customerPhone) + '">' + esc(order.customerPhone) + '</a><br>'
     + '<b>Giao đến:</b> ' + esc(order.address) + '<br>'
@@ -929,7 +929,7 @@ function sendOrderEmail(order, shop) {
     subject: '🛎 Đơn mới #' + order.code + ' – ' + (order.shopName || shop.name || '') + ' – ' + money(order.total),
     htmlBody: html,
     body: zaloText(order, shop),   // bản chữ thuần cho trình đọc mail không hỗ trợ HTML
-    name: 'Phù Ninh Food'
+    name: 'Tam Nông Ăn Gì ?'
   });
 }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -939,7 +939,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '
 function getSS() {
   const id = SHEET_ID || props().getProperty('SHEET_ID');
   if (id) return SpreadsheetApp.openById(id);   // lỗi tạm thời thì để lỗi nổi lên, TUYỆT ĐỐI không tự tạo file mới (tránh nhân đôi dữ liệu)
-  const ss = SpreadsheetApp.create('Phù Ninh Food – Dữ liệu');
+  const ss = SpreadsheetApp.create('Tam Nông Ăn Gì ? – Dữ liệu');
   props().setProperty('SHEET_ID', ss.getId());
   return ss;
 }
@@ -1272,7 +1272,7 @@ function listZaloChats() {
 // Chạy thử: gửi 1 mail + 1 tin Zalo mẫu để kiểm tra cấu hình (cấp quyền Gmail lần đầu cũng ở bước này)
 function testNotify() {
   const order = { code: 'TEST01', shopName: 'Quán thử', items: [{ name: 'Phở bò', price: 45000, qty: 2 }], shipFee: 15000, discount: 0, total: 105000,
-    customerName: 'Khách thử', customerPhone: '0900000000', address: 'Thôn thử, Phù Ninh', note: 'Đây là tin thử' };
+    customerName: 'Khách thử', customerPhone: '0900000000', address: 'Thôn thử, Tam Nông', note: 'Đây là tin thử' };
   sendOrderEmail(order, {});
   String(props().getProperty('ZALO_ADMIN_IDS') || '').split(',').map(s => s.trim()).filter(Boolean).forEach(id => Logger.log(id + ': ' + sendZalo(id, zaloText(order, {}))));
 }
@@ -1314,7 +1314,7 @@ function notifyShipCall(body) {
       + (call.note ? '<b>Ghi chú:</b> ' + esc(call.note) + '<br>' : '') + '</p>'
       + '<p>Yêu cầu đã <b>hiện ngay cho các tài xế</b> (' + shipperIds.length + ' tài xế đang online nhận tin Zalo). Tài xế nhận đơn sẽ tự liên hệ khách xin vị trí. Nếu lâu không ai nhận, bạn có thể vào trang quản lý → tab Gọi ship để tự xử lý.</p>'
       + (SITE_URL ? '<p><a href="' + SITE_URL + '">Mở trang quản lý</a></p>' : '') + '</div>';
-    MailApp.sendEmail({ to: ADMIN_EMAIL, subject: '🛵 Gọi ship – ' + (call.shopName || 'quán') + ' – khách ' + call.customerPhone, htmlBody: html, body: textAdmin, name: 'Phù Ninh Food' });
+    MailApp.sendEmail({ to: ADMIN_EMAIL, subject: '🛵 Gọi ship – ' + (call.shopName || 'quán') + ' – khách ' + call.customerPhone, htmlBody: html, body: textAdmin, name: 'Tam Nông Ăn Gì ?' });
     mailed = 1;
   } catch (e) { console.error('Gmail gọi ship: ' + e); }
   if (!sent && !mailed) { try { CacheService.getScriptCache().remove('shipcall_' + body.callId); } catch (e) {} return out({ ok: false, error: 'Chưa gửi được thông báo nào' }); }

@@ -1,4 +1,4 @@
-# Hướng dẫn đưa website "Phù Ninh Food" chạy dữ liệu thật
+# Hướng dẫn đưa website "Tam Nông Ăn Gì ?" chạy dữ liệu thật
 
 Website gồm 4 giao diện, dùng chung một cơ sở dữ liệu Firebase:
 
@@ -111,14 +111,14 @@ Thiết lập một lần (vì trình duyệt không được phép đổi mật
 Bảo mật: script chỉ chấp nhận khi người gọi đăng nhập bằng tài khoản có vai trò `admin` trong Firestore; mật khẩu không được ghi vào log.
 
 ## Đưa website lên Google (SEO)
-Không ai cam kết được "top 1" tuyệt đối, nhưng với cụm tên riêng **"Phù Ninh Food"** thì làm đủ các bước dưới đây thường lên đầu kết quả sau vài ngày đến vài tuần. Website đã được thêm sẵn: tiêu đề/mô tả chuẩn, thẻ canonical, Open Graph (ảnh chia sẻ `og-image.jpg`), dữ liệu có cấu trúc JSON-LD, `robots.txt`, `sitemap.xml`. Bạn cần làm thêm:
+Không ai cam kết được "top 1" tuyệt đối, nhưng với cụm tên riêng **"Tam Nông Ăn Gì ?"** thì làm đủ các bước dưới đây thường lên đầu kết quả sau vài ngày đến vài tuần. Website đã được thêm sẵn: tiêu đề/mô tả chuẩn, thẻ canonical, Open Graph (ảnh chia sẻ `og-image.jpg`), dữ liệu có cấu trúc JSON-LD, `robots.txt`, `sitemap.xml`. Bạn cần làm thêm:
 1. Tải lên GitHub: `index.html`, `robots.txt`, `sitemap.xml`, `og-image.jpg`. Kiểm tra `https://phuninhfood.vn/robots.txt` và `/sitemap.xml` mở được.
 2. Vào https://search.google.com/search-console → **Add property** → chọn **Domain** `phuninhfood.vn` (Google đưa 1 dòng TXT, thêm vào DNS ở nơi bạn mua tên miền) hoặc **URL prefix** `https://phuninhfood.vn/` (xác minh bằng thẻ HTML: dán vào chỗ có ghi chú trong `index.html`).
 3. Search Console → **Sitemaps** → nhập `sitemap.xml` → Submit.
 4. Search Console → ô **URL Inspection** (kiểm tra URL) dán `https://phuninhfood.vn/` → **Request indexing**.
-5. Tạo **Google Business Profile** (Google Maps) cho "Phù Ninh Food" tại https://business.google.com : điền địa chỉ/khu vực phục vụ Phù Ninh, SĐT, link website. Đây là cách nhanh nhất để hiện khung thông tin bên phải kết quả tìm kiếm.
-6. Tạo Fanpage Facebook, nhóm Zalo, kênh TikTok cùng tên "Phù Ninh Food" và để **link website** ở phần giới thiệu; nhờ các quán, nhóm cộng đồng Phù Ninh chia sẻ link. Liên kết từ các trang uy tín giúp Google tin tưởng và xếp hạng cao hơn.
-7. Dùng đúng cụm "Phù Ninh Food" thống nhất ở mọi nơi (tên, ảnh đại diện, mô tả). Kiểm tra sau 1–2 tuần bằng cách tìm `site:phuninhfood.vn` trên Google: có kết quả là đã được lập chỉ mục.
+5. Tạo **Google Business Profile** (Google Maps) cho "Tam Nông Ăn Gì ?" tại https://business.google.com : điền địa chỉ/khu vực phục vụ Tam Nông, SĐT, link website. Đây là cách nhanh nhất để hiện khung thông tin bên phải kết quả tìm kiếm.
+6. Tạo Fanpage Facebook, nhóm Zalo, kênh TikTok cùng tên "Tam Nông Ăn Gì ?" và để **link website** ở phần giới thiệu; nhờ các quán, nhóm cộng đồng Tam Nông chia sẻ link. Liên kết từ các trang uy tín giúp Google tin tưởng và xếp hạng cao hơn.
+7. Dùng đúng cụm "Tam Nông Ăn Gì ?" thống nhất ở mọi nơi (tên, ảnh đại diện, mô tả). Kiểm tra sau 1–2 tuần bằng cách tìm `site:phuninhfood.vn` trên Google: có kết quả là đã được lập chỉ mục.
 
 ## Giao hàng & Mua hộ (đã mở)
 Trang chủ → bấm **Giao hàng** hoặc **Mua hộ** (cần đăng nhập). **Xe ôm** vẫn "sắp ra mắt".
@@ -130,7 +130,7 @@ Trang chủ → bấm **Giao hàng** hoặc **Mua hộ** (cần đăng nhập). 
 - **Lưu ý vận hành:** tìm địa chỉ tự động ở vùng nông thôn chưa chính xác, hãy hướng dẫn khách ghim vị trí trên bản đồ. Phí tính theo đường chim bay × hệ số, nên nếu thấy chênh thực tế thì chỉnh hệ số đường đi trong Admin.
 
 ## Bản đồ Goong (khuyến nghị)
-Bản đồ và tìm địa chỉ ở Phù Ninh chính xác hơn khi dùng Goong. Làm một lần:
+Bản đồ và tìm địa chỉ ở Tam Nông chính xác hơn khi dùng Goong. Làm một lần:
 1. Đăng nhập https://account.goong.io → **Keys** → **Tạo Key**, tạo **2 khóa**: một khóa loại **Maptiles**, một khóa loại **API Key**.
 2. Với **mỗi** khóa, bấm sửa → **URL restrictions** → thêm `https://phuninhfood.vn/*` (bắt buộc, vì khóa nằm công khai trong website).
 3. Mở file `goong-config.js`, dán khóa Maptiles vào `GOONG_MAP_KEY`, khóa API vào `GOONG_API_KEY`. Tải file lên GitHub, nhấn Ctrl+F5.

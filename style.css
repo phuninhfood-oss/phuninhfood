@@ -787,7 +787,7 @@ body{font-size:13px}
 .is-maint .sheet-btn[data-placeorder]{background:#9aa0a6!important;border-color:#9aa0a6!important}
 
 /* =====================================================================
-   GIAO DIỆN TAM NÔNG (giữ màu thương hiệu xanh lá của Phù Ninh)
+   GIAO DIỆN TAM NÔNG (giữ màu thương hiệu xanh lá của Tam Nông)
    Lớp phủ lên bộ giao diện gốc: chỉ đổi màu / bố cục trang chủ, toàn bộ chức năng giữ nguyên.
    ===================================================================== */
 :root{--chip:#f5f5f5;--ink:#222;--ink-2:#777;--ink-3:#999}
@@ -795,7 +795,7 @@ body{background:#ddd}
 
 
 .tn-more{color:var(--green)}
-/* tiêu đề trang (Hoạt động / Hộp thư / Tài khoản / Yêu thích): nền vàng bo tròn như bản Phù Ninh */
+/* tiêu đề trang (Hoạt động / Hộp thư / Tài khoản / Yêu thích): nền vàng bo tròn như bản Tam Nông */
 .hero,.hero.hung{background:var(--green)!important;color:#fff}
 .hero::before,.hero.hung::before{display:none!important}
 .hero .hero-photo{display:none!important}
@@ -1132,7 +1132,7 @@ body.tab-home .slot{display:flex}
 @media(max-width:360px){.fx-groups .pg-grid{gap:9px}.fx-groups .pg-wrap{margin:12px 10px 0}.pg-price strong{font-size:15.5px}}
 
 /* =====================================================================
-   PHÙ NINH FOOD – giao diện đỏ cam (theo mẫu MónMe), nền kem, thẻ bo tròn
+   TAM NÔNG FOOD – giao diện đỏ cam (theo mẫu MónMe), nền kem, thẻ bo tròn
    ===================================================================== */
 :root{--brand:#e23e1e;--ink:#1d1a19;--ink-2:#6f655d;--ink-3:#9b928b;--line:#efe6de;--chip:#f6efe9;--bg:#fffdfb}
 body{background:#efe7e0}

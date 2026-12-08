@@ -85,12 +85,12 @@ export const downloadMenuTemplate = () => saveAoa('mau-thuc-don.xlsx', [['Thực
 export const downloadShopTemplate = () => saveAoa('mau-nhap-quan.xlsx', [
   ['Quán', [
     ['Tên quán', 'Loại', 'SĐT', 'Địa chỉ', 'Thời gian giao', 'Phí ship', 'Freeship từ', 'Giảm giá', 'Giờ mở cửa', 'Giờ đóng cửa', 'Mô tả'],
-    ['Phở Bò Phù Ninh', 'Phở, Món Việt', '0912345678', 'Thị trấn Phù Ninh', '15 - 25 phút', 15000, 100000, 0, '06:00', '21:00', 'Phở bò gia truyền'],
-    ['Trà Sữa Chill', 'Trà sữa, Đồ uống', '0987654321', 'Khu 3, Phù Ninh', '15 - 30 phút', 15000, 0, 10, '09:00', '22:00', ''],
+    ['Phở Bò Tam Nông', 'Phở, Món Việt', '0912345678', 'Thị trấn Tam Nông', '15 - 25 phút', 15000, 100000, 0, '06:00', '21:00', 'Phở bò gia truyền'],
+    ['Trà Sữa Chill', 'Trà sữa, Đồ uống', '0987654321', 'Khu 3, Tam Nông', '15 - 30 phút', 15000, 0, 10, '09:00', '22:00', ''],
   ], [24, 22, 14, 28, 16, 10, 12, 10, 12, 13, 30]],
   ['Thực đơn', [
     ['Quán', 'Món', 'Giá', 'Nhóm', 'Còn bán'],
-    ['Phở Bò Phù Ninh', 'Phở bò tái', 55000, 'Món chính', 'có'], ['Phở Bò Phù Ninh', 'Trà đá', 5000, 'Đồ uống', 'có'],
+    ['Phở Bò Tam Nông', 'Phở bò tái', 55000, 'Món chính', 'có'], ['Phở Bò Tam Nông', 'Trà đá', 5000, 'Đồ uống', 'có'],
     ['Trà Sữa Chill', 'Trà sữa trân châu', 30000, 'Trà sữa', 'có'], ['Trà Sữa Chill', 'Hồng trà macchiato', 35000, 'Trà sữa', 'có'],
   ], [24, 28, 12, 16, 10]],
 ]);

@@ -1,7 +1,7 @@
 {
-  "name": "Phù Ninh Food",
-  "short_name": "Phù Ninh Food",
-  "description": "Đặt đồ ăn online, giao tận nơi tại Phù Ninh, Phú Thọ",
+  "name": "Tam Nông Ăn Gì ?",
+  "short_name": "Tam Nông Ăn Gì ?",
+  "description": "Đặt đồ ăn online, giao tận nơi tại Tam Nông, Phú Thọ",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
