@@ -550,11 +550,10 @@
       </div>
       <div class="tn-srch"><label class="search">${ic('search')}<input id="home-q" type="search" placeholder="${SECTORS[S.home.sector].ph}" value="${S.home.q.replace(/"/g, '&quot;')}" autocomplete="off"><button class="filter-btn" data-act="filter" aria-label="Bộ lọc">${ic('sliders')}</button></label><div class="sugg" id="home-sugg" hidden></div></div>
       <div class="services tn-cats">${tnCats()}</div>
-      <div class="banner-wrap" id="banner-wrap" ${S.home.sector === 'food' && !S.home.q.trim() ? '' : 'hidden'}><div class="banner" id="banner">${bannerInner()}</div></div>
+      <div id="tn-extra" class="tn-extra-wrap">${tnExtra()}</div>
       <div class="section-head" id="shops-anchor"><h2>${SECTORS[S.home.sector].head}</h2><button class="see-all" data-act="see-all">Xem tất cả ${ic('chevRight')}</button></div>
       <div class="chips" id="home-chips">${chipsHtml()}</div>
-      <div class="shop-list" id="home-list">${shopListHtml()}</div>
-      <div id="tn-extra" class="tn-extra-wrap">${tnExtra()}</div>`;
+      <div class="shop-list" id="home-list">${shopListHtml()}</div>`;
     el.scrollTop = scroll; startHot();
     const q = $('#home-q');
     q.addEventListener('focus', updateSugg);     startTyping();
@@ -580,7 +579,7 @@
   }
   let slideTimer;
   function startSlider() {
-    clearInterval(slideTimer);
+    clearInterval(slideTimer); return;   /* đã bỏ banner trượt */
     slideTimer = setInterval(() => {
       if (S.tab !== 'home') return;
       const b = $('#banner'); if (!b || S.home.sector !== 'food') return;
