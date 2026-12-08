@@ -1367,3 +1367,8 @@ body{background:#efe7e0}
 .tn-extra-wrap{padding-bottom:0}
 #view-home .shop-list{padding-bottom:calc(var(--nav-h) + 24px)}
 .banner-wrap{display:none!important}
+
+/* Đăng nhập / Đăng ký hiển thị thành 2 trang riêng (chỉ 1 khối .form.on được hiện) */
+#reg-card h2{font-family:var(--font-h);font-weight:700;font-size:20px;letter-spacing:-.4px;margin-top:2px}
+#reg-card > p{color:var(--ink-2);font-size:15px;margin-top:4px}
+#reg-card .field{height:60px;margin-top:12px;border-radius:30px}

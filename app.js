@@ -863,7 +863,7 @@
         <div class="auth-title">Chào mừng bạn</div><div class="auth-sub">Đăng nhập hoặc tạo tài khoản để tiếp tục</div></div>
       <div class="auth-card">
         <div class="tabs"><button data-atab="login" class="${S.authTab === 'login' ? 'on' : ''}">Đăng nhập</button><button data-atab="register" class="${S.authTab === 'register' ? 'on' : ''}">Đăng ký</button></div>
-        <form class="form on" id="login-form" novalidate>
+        <form class="form ${S.authTab === 'login' ? 'on' : ''}" id="login-form" novalidate>
           ${field(fx.phoneF, 'Số điện thoại', 'tel', 'phone')}
           ${field(fx.lockF, 'Mật khẩu', 'password', 'pass', true)}
           <a class="forgot" href="#" data-act="forgot">Quên mật khẩu?</a>
@@ -871,8 +871,7 @@
           ${LIVE ? '' : `<div class="or">Hoặc tiếp tục với</div>
           <div class="social"><button type="button" data-social="Google">${fx.google}Google</button><button type="button" data-social="Facebook">${fx.facebook}Facebook</button><button type="button" data-social="Apple">${fx.apple}Apple</button></div>`}
         </form>
-      </div>
-      <div class="reg-card" id="reg-card"><h2>Đăng ký tài khoản</h2><p>Tạo tài khoản để khám phá nhiều món ngon tại Tam Nông</p>
+        <div class="form ${S.authTab === 'register' ? 'on' : ''}" id="reg-card"><h2>Đăng ký tài khoản</h2><p>Tạo tài khoản để khám phá nhiều món ngon tại Tam Nông</p>
         <form id="reg-form" novalidate>
           ${field(fx.userF, 'Họ và tên', 'text', 'rname')}
           ${field(fx.phoneF, 'Số điện thoại', 'tel', 'rphone')}
@@ -880,7 +879,8 @@
           ${field(fx.lockF, 'Nhập lại mật khẩu', 'password', 'rpass2', true)}
           <div class="agree"><label><input type="checkbox" id="agree" checked><span>Tôi đồng ý với <a href="#" data-act="terms">Điều khoản sử dụng</a> và <a href="#" data-act="privacy">Chính sách bảo mật</a></span></label></div>
           <button class="btn-main" type="submit" style="margin-top:16px;height:60px">Tạo tài khoản</button>
-        </form></div><div style="height:28px"></div>`;
+        </form></div>
+      </div><div style="height:28px"></div>`;
     bindAuth();
   }
   function setErr(form, name, msg) {
@@ -1705,8 +1705,8 @@
       return openSheet(`<h3>${d.title}</h3><div class="sub">${d.time}</div><p style="margin-top:12px;font-size:15px;line-height:1.5">${d.body}</p><button class="sheet-btn" onclick="document.getElementById('sheet-backdrop').click()">Đã hiểu</button>`);
     }
     const at = t.closest('[data-atab]');
-    if (at) { S.authTab = at.dataset.atab; $$('[data-atab]').forEach(b => b.classList.toggle('on', b === at)); if (S.authTab === 'register') { $('#reg-card').scrollIntoView({ behavior:'smooth', block:'start' }); setTimeout(() => $('#reg-form input').focus({ preventScroll:true }), 400); } else { $('#view-auth').scrollTo({ top:0, behavior:'smooth' }); } return; }
-    const au = t.closest('[data-auth]'); if (au) { S.authTab = au.dataset.auth; go('auth'); if (S.authTab === 'register') setTimeout(() => $('#reg-card')?.scrollIntoView({ behavior:'smooth' }), 120); return; }
+    if (at) { S.authTab = at.dataset.atab; $$('[data-atab]').forEach(b => b.classList.toggle('on', b === at)); $('#login-form').classList.toggle('on', S.authTab === 'login'); $('#reg-card').classList.toggle('on', S.authTab === 'register'); $('#view-auth').scrollTo({ top:0 }); return; }
+    const au = t.closest('[data-auth]'); if (au) { S.authTab = au.dataset.auth; go('auth'); return; }
     const eye = t.closest('[data-eye]');
     if (eye) { const inp = eye.parentElement.querySelector('input'); const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; eye.innerHTML = ic(show ? 'eye' : 'eyeOff'); return; }
     const soc = t.closest('[data-social]'); if (soc && !LIVE) { toast('Đăng nhập bằng ' + soc.dataset.social + ' (demo)'); loginAs({ name:DEMO.name, phone:DEMO.phone }); return; }

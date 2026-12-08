@@ -13,8 +13,8 @@
 
 // ===================== CẤU HÌNH =====================
 const FOLDER_ID = 'YOUR_DRIVE_FOLDER_ID';   // thư mục Drive chứa ảnh
-const FIREBASE_PROJECT = 'YOUR_PROJECT_ID';
-const FIREBASE_API_KEY = 'YOUR_FIREBASE_API_KEY';
+const FIREBASE_PROJECT = 'phuninhfood-5fcb1';
+const FIREBASE_API_KEY = 'AIzaSyB6WRktCzMfpeHycmHXsiNQwiZ9Cc_KSiA';
 const MAX_BYTES = 3 * 1024 * 1024;
 const SITE_ORIGIN = 'https://tamnongangi.com';        // địa chỉ website (dùng cho biểu tượng + link khi khách bấm vào thông báo đẩy)
 
