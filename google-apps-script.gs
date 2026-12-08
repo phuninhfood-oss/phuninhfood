@@ -136,6 +136,10 @@ function payLabel(o) {
 }
 
 // ===================== ĐIỂM VÀO =====================
+// Mở địa chỉ Web app trên trình duyệt để kiểm tra đang chạy đúng bản script nào
+const SCRIPT_VERSION = 'v3-2026-12-08';
+function doGet() { return out({ ok: true, script: 'Tam Nong An Gi', version: SCRIPT_VERSION, project: FIREBASE_PROJECT }); }
+
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents);

@@ -4,9 +4,9 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWith
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, limit, orderBy, startAfter, documentId, getCountFromServer, serverTimestamp, deleteField }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { firebaseConfig } from './firebase-config.js?v=20261208f';
-import { UPLOAD_URL } from './upload-config.js?v=20261208f';
-import { VAPID_KEY } from './push-config.js?v=20261208f';
+import { firebaseConfig } from './firebase-config.js?v=20261208g';
+import { UPLOAD_URL } from './upload-config.js?v=20261208g';
+import { VAPID_KEY } from './push-config.js?v=20261208g';
 
 export const configured = !!firebaseConfig.apiKey && !/^(DAN_|YOUR_)/.test(firebaseConfig.apiKey);
 let auth, db, fbApp;

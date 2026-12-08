@@ -1249,8 +1249,10 @@ body{background:#efe7e0}
 .sr-body .shop-list{padding-top:4px}
 
 /* --- trang quán --- */
-.sp2-cover{height:290px}
-.sp2-cover:not(.fx) .sp2-thumb{display:none}
+.sp2-cover{height:168px}
+/* banner nhỏ gọn + logo/ảnh vuông nhỏ đè lên mép dưới bên phải (kiểu Shopee/Grab) */
+.sp2-cover:not(.fx) .sp2-thumb{display:block;right:14px;bottom:-36px;width:86px;height:86px;border-radius:16px;border:3px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+.sp2-cover:not(.fx)~.sp2-info h2{padding-right:100px}
 .sp2-back,.sp2-share,.sp2-heart{background:rgba(255,255,255,.94);color:#1d1a19;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .sp2-share{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
 .sp2-share svg{width:20px;height:20px}
@@ -1258,7 +1260,7 @@ body{background:#efe7e0}
 #shop-page.scrolled .sp2-back,#shop-page.scrolled .sp2-share,#shop-page.scrolled .sp2-heart{background:transparent;box-shadow:none}
 .sp2-title{padding-left:2px;font-weight:800}
 .sp2-info{position:relative;margin-top:-26px;background:#fff;border-radius:26px 26px 0 0;padding:20px 18px 14px}
-.sp2-info h2{font-size:26px;font-weight:800;letter-spacing:-.6px;padding-right:0}
+.sp2-info h2{font-size:24px;font-weight:800;letter-spacing:-.6px;padding-right:0}
 .sp2-star{font-size:17px}
 .sp2-rate b{font-size:16px}
 .sp2-hours{margin-top:8px;font-size:14px;color:var(--ink-2)}
