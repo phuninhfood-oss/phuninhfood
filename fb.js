@@ -4,9 +4,9 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWith
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, where, limit, orderBy, startAfter, documentId, getCountFromServer, serverTimestamp, deleteField }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { firebaseConfig } from './firebase-config.js?v=20261208g';
-import { UPLOAD_URL } from './upload-config.js?v=20261208g';
-import { VAPID_KEY } from './push-config.js?v=20261208g';
+import { firebaseConfig } from './firebase-config.js?v=20261209a';
+import { UPLOAD_URL } from './upload-config.js?v=20261209a';
+import { VAPID_KEY } from './push-config.js?v=20261209a';
 
 export const configured = !!firebaseConfig.apiKey && !/^(DAN_|YOUR_)/.test(firebaseConfig.apiKey);
 let auth, db, fbApp;
@@ -415,3 +415,9 @@ export const setPayout = (id, patch) => updateDoc(doc(db, 'payouts', id), patch)
 export const watchMyBank = (uid, cb) => onSnapshot(doc(db, 'sellerBanks', uid), s => cb(s.exists() ? s.data() : null), () => cb(null));
 export const saveSellerBank = (uid, shopId, bin, bankName, account, holder) => setDoc(doc(db, 'sellerBanks', uid), { uid, shopId, bankBin:String(bin), bankName, bankAccount:String(account), bankHolder:String(holder).toUpperCase().slice(0, 60), updatedAt:serverTimestamp() });   // Rules chỉ cho TẠO 1 lần; quán không sửa/xóa được, chỉ Admin
 export const requestShopPayout = d => addDoc(collection(db, 'payouts'), { kind:'shop', shopId:d.shopId, uid:d.uid, name:d.name, phone:d.phone, amount:d.amount, bankName:d.bankName, bankAccount:d.bankAccount, bankHolder:d.bankHolder, status:'pending', createdAt:serverTimestamp() });
+/* ---- Sổ ví (walletTx): Admin nạp / trừ tiền thủ công vào ví quán (kind 'shop', shopId) hoặc ví tài xế (kind 'driver', uid). Quán / tài xế chỉ đọc được của mình. ---- */
+export const watchWalletTx = cb => watch(collection(db, 'walletTx'), cb);
+export const watchMyWalletTx = (uid, cb) => watch(query(collection(db, 'walletTx'), where('uid', '==', uid)), cb);
+export const watchShopWalletTx = (shopId, cb) => watch(query(collection(db, 'walletTx'), where('shopId', '==', shopId)), cb);
+export const addWalletTx = d => addDoc(collection(db, 'walletTx'), { ...d, createdAt:serverTimestamp(), createdAtMs:Date.now() });
+export const removeWalletTx = id => deleteDoc(doc(db, 'walletTx', id));

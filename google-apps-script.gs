@@ -34,10 +34,10 @@ const USER_COLS = ['uid', 'name', 'phone', 'role', 'shopId', 'zaloId', 'address'
 const USER_TEXT = ['uid', 'name', 'phone', 'role', 'shopId', 'zaloId', 'address', 'createdAt', 'updatedAt'];
 const ORDER_COLS = ['id', 'code', 'createdAt', 'updatedAt', 'status', 'type', 'shopId', 'shopName', 'uid', 'customerName', 'customerPhone', 'address', 'note', 'items',
   'subtotal', 'discount', 'shipFee', 'shopShip', 'nightFee', 'total', 'payment', 'payStatus', 'customerPaid', 'shipperUid', 'shipperName', 'shipperPhone',
-  'lat', 'lng', 'distanceKm', 'codAmount', 'receiverName', 'receiverPhone', 'shopAddress', 'promoCode', 'platformOff', 'platformPct', 'weatherFee', 'shipVoucherOff', 'shipVoucherCode', 'adminShip'];   // cột mới LUÔN thêm vào cuối, để dữ liệu cũ không bị lệch
+  'lat', 'lng', 'distanceKm', 'codAmount', 'receiverName', 'receiverPhone', 'shopAddress', 'promoCode', 'platformOff', 'platformPct', 'weatherFee', 'shipVoucherOff', 'shipVoucherCode', 'adminShip', 'commission', 'commissionPct'];   // cột mới LUÔN thêm vào cuối, để dữ liệu cũ không bị lệch
 const ORDER_TEXT = ['id', 'code', 'createdAt', 'updatedAt', 'status', 'type', 'shopId', 'shopName', 'uid', 'customerName', 'customerPhone', 'address', 'note', 'items',
   'payment', 'payStatus', 'shipperUid', 'shipperName', 'shipperPhone', 'receiverName', 'receiverPhone', 'shopAddress', 'promoCode', 'shipVoucherCode'];
-const ORDER_NUM = ['subtotal', 'discount', 'shipFee', 'shopShip', 'nightFee', 'total', 'lat', 'lng', 'distanceKm', 'codAmount', 'platformOff', 'platformPct', 'weatherFee', 'shipVoucherOff', 'adminShip'];
+const ORDER_NUM = ['subtotal', 'discount', 'shipFee', 'shopShip', 'nightFee', 'total', 'lat', 'lng', 'distanceKm', 'codAmount', 'platformOff', 'platformPct', 'weatherFee', 'shipVoucherOff', 'adminShip', 'commission', 'commissionPct'];
 
 /**
  * Script properties (Project Settings → Script properties) – dùng cho Zalo Bot:
@@ -933,6 +933,7 @@ function zaloText(order, shop, footer, hideCustomer, forShop) {
         + 'Phí ship khách trả cho shipper, không tính vào quán.\n'
       : 'Phí ship: ' + money(order.shipFee) + feeNote(order) + (order.shopShip ? ' | Quán hỗ trợ ship: ' + money(order.shopShip) : '') + (order.discount ? ' | Giảm: -' + money(order.discount) : '') + '\n'
         + 'TỔNG: ' + money(order.total) + ' (' + payLabel(order) + ')\n')
+    + (forShop && order.commission ? '💼 Phí hoa hồng nền tảng ' + (order.commissionPct ? order.commissionPct + '% ' : '') + ': -' + money(order.commission) + ' (trừ vào Ví quán khi đơn giao thành công)\n' : '')
     + (order.platformOff ? '🎁 Tam Nông Ăn Gì ? giảm cho khách ' + money(order.platformOff) + ' – quán VẪN NHẬN ĐỦ, Admin bù lại cuối ngày\n' : '')
     + (hideCustomer ? '' : 'Khách: ' + (order.customerName || '') + ' – ' + (order.customerPhone || '') + '\n'
     + 'Giao đến: ' + (order.address || '') + '\n')
@@ -1125,7 +1126,7 @@ function adminList(body) {
     if (!total) return out({ ok: true, rows: [], total: 0, done: true });
     if (body.mode === 'done') {   // báo cáo doanh thu: chỉ đơn hoàn thành, chỉ các cột cần thiết
       const vals = sh.getRange(2, 1, total, ORDER_COLS.length).getValues();
-      const keep = ['id', 'shopId', 'status', 'type', 'subtotal', 'discount', 'shopShip', 'platformOff', 'platformPct', 'shipVoucherOff', 'adminShip', 'shipperUid', 'shipperName', 'code', 'customerName', 'shipFee', 'total', 'createdAt', 'updatedAt'];
+      const keep = ['id', 'shopId', 'status', 'type', 'subtotal', 'discount', 'shopShip', 'platformOff', 'platformPct', 'shipVoucherOff', 'adminShip', 'commission', 'commissionPct', 'shipperUid', 'shipperName', 'code', 'customerName', 'shipFee', 'total', 'createdAt', 'updatedAt'];
       const rows = vals.filter(r => r[ORDER_COLS.indexOf('status')] === 'done').map(r => { const o = orderFromRow(r), s = {}; keep.forEach(k => { if (o[k] !== undefined) s[k] = o[k]; }); return s; });
       return out({ ok: true, rows: rows, total: rows.length, done: true });
     }

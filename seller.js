@@ -1,20 +1,27 @@
-import { report, periodControl, metrics, note, dailyView, walletCredit, sponsorOf } from './revenue.js?v=20261208g';
-import { hoursFormHtml, readHours, isOpenNow, hoursText } from './hours.js?v=20261208g';
-import { shopLink, copyText } from './shoplink.js?v=20261208g';
-import { navHtml, fb, track, $, $$, esc, money, fmtTime, toDate, sameDay, badge, payBadge, payText, newestFirst, toast, beep, menuEditorHtml, bindMenuEditor, readMenu, getPos, mapLink, imgUpHtml, bindImgUpload } from './panel.js?v=20261208g';
+import { report, periodControl, metrics, note, dailyView, walletCredit, sponsorOf, commissionOf, txCredit, txDebit } from './revenue.js?v=20261209a';
+import { hoursFormHtml, readHours, isOpenNow, hoursText } from './hours.js?v=20261209a';
+import { shopLink, copyText } from './shoplink.js?v=20261209a';
+import { navHtml, fb, track, $, $$, esc, money, fmtTime, toDate, sameDay, badge, payBadge, payText, newestFirst, toast, beep, menuEditorHtml, bindMenuEditor, readMenu, getPos, mapLink, imgUpHtml, bindImgUpload } from './panel.js?v=20261209a';
 
 export const panel = { key:'seller', title:'Nhà bán hàng', roles:['seller', 'admin'], render(root, me) {
   if (!me.shopId) { root.innerHTML = `<main><div class="card"><h3>Chưa gắn cửa hàng</h3><p class="muted">Tài khoản này chưa được gán cửa hàng. Hãy nhờ Admin gán cửa hàng cho bạn (trang Admin → Người dùng).</p></div></main>`; return; }
-  let tab = 'orders', consults = [], cf = 'open', secInit = false, shipCalls = [], sc = { phone:'', cod:'', note:'' }, scBusy = false, shop = null, settings = {}, orders = [], err = '', fil = 'active', period = 'month', payouts = [], bank = null, bf = { bin:'', acc:'', holder:'', amt:'', edit:false, busy:false };
+  let tab = 'orders', consults = [], cf = 'open', secInit = false, shipCalls = [], sc = { phone:'', cod:'', note:'' }, scBusy = false, shop = null, settings = {}, orders = [], err = '', fil = 'active', period = 'month', payouts = [], wtx = [], bank = null, bf = { bin:'', acc:'', holder:'', amt:'', edit:false, busy:false };
   /* ---- Ví nhà bán hàng: phần giảm giá do Admin tài trợ (platformOff) của đơn đã giao xong được cộng vào ví. Quán nhập STK (hệ thống kiểm tra tên chủ TK rồi lưu) và gửi yêu cầu rút cho Admin ---- */
   const BANKS = [['Vietcombank', '970436'], ['VietinBank', '970415'], ['BIDV', '970418'], ['Agribank', '970405'], ['MB Bank', '970422'], ['Techcombank', '970407'], ['ACB', '970416'], ['VPBank', '970432'], ['TPBank', '970423'], ['Sacombank', '970403'], ['VIB', '970441'], ['SHB', '970443'], ['HDBank', '970437'], ['OCB', '970448'], ['MSB', '970426'], ['SeABank', '970440'], ['LPBank', '970449'], ['Eximbank', '970431'], ['Nam A Bank', '970428'], ['Bac A Bank', '970409'], ['PVcomBank', '970412']];
   const PST = { pending:['Chờ Admin chuyển', 'bankwait'], paid:['Đã chuyển khoản', 'bank'], rejected:['Bị từ chối (đã hoàn lại ví)', ''] };
   const MIN_PAYOUT = 200000;   // quán rút tối thiểu 200.000đ (Rules cũng chặn)
   const myPay = () => payouts.filter(p => p.kind === 'shop');
-  const walletInfo = () => { const earned = orders.reduce((a, o) => a + walletCredit(o), 0), used = myPay().filter(p => p.status !== 'rejected').reduce((a, p) => a + Number(p.amount || 0), 0); return { earned, used, bal:Math.max(0, earned - used) }; };
+  /* Số dư ví = tiền Admin tài trợ + tiền Admin nạp − tiền Admin trừ − HOA HỒNG nền tảng (trừ thẳng theo từng đơn giao thành công) − tiền đã rút / đang chờ. Có thể âm khi hoa hồng lớn hơn tiền trong ví. */
+  const walletInfo = () => { const sponsor = orders.reduce((a, o) => a + walletCredit(o), 0), top = txCredit(wtx), deb = txDebit(wtx), comm = orders.reduce((a, o) => a + commissionOf(o), 0), used = myPay().filter(p => p.status !== 'rejected').reduce((a, p) => a + Number(p.amount || 0), 0), earned = sponsor + top; return { earned, sponsor, top, deb, comm, used, bal:earned - deb - comm - used }; };
+  const walletLog = () => {
+    const L = [];
+    orders.forEach(o => { const d = toDate(o.updatedAt || o.createdAt), t = d ? d.getTime() : 0, c = walletCredit(o), m = commissionOf(o); if (c > 0) L.push({ t, text:`Đơn #${esc(o.code)} · Admin tài trợ${o.platformPct ? ' ' + o.platformPct + '%' : ''}`, amt:c }); if (m > 0) L.push({ t, text:`Đơn #${esc(o.code)} · Hoa hồng nền tảng${o.commissionPct ? ' ' + o.commissionPct + '%' : ''}`, amt:-m }); });
+    wtx.forEach(x => L.push({ t:Number(x.createdAtMs) || 0, text:(x.type === 'debit' ? 'Admin trừ tiền' : 'Admin nạp tiền') + (x.note ? ' · ' + esc(x.note) : ''), amt:(x.type === 'debit' ? -1 : 1) * (Number(x.amount) || 0) }));
+    return L.sort((a, b) => b.t - a.t).slice(0, 60);
+  };
   function walletTab() {
-    const w = walletInfo(), pct = Number(shop.sponsorPct) || 0;
-    const cr = orders.filter(o => walletCredit(o) > 0).sort(newestFirst).slice(0, 40), ps = [...myPay()].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).slice(0, 20);
+    const w = walletInfo(), pct = Number(shop.sponsorPct) || 0, cpct = Number(shop.commissionPct) || 0;
+    const log = walletLog(), ps = [...myPay()].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).slice(0, 20);
     const bankCard = bank
       ? `<div class="card"><h3>Tài khoản nhận tiền</h3><div style="margin:6px 0">🏦 <b>${esc(bank.bankName || '')}</b> · <b>${esc(bank.bankAccount || '')}</b><br>Chủ tài khoản: <b>${esc(bank.bankHolder || '')}</b> <span class="badge ok">🔒 Đã khóa</span></div><p class="muted" style="margin:0">Tài khoản đã lưu và khóa, quán không tự sửa được. Tiền rút sẽ chuyển đúng tài khoản này. Muốn đổi, hãy liên hệ Admin.</p></div>`
       : `<div class="card"><h3>Nhập tài khoản nhận tiền</h3><p class="muted" style="margin:0 0 8px">Chọn ngân hàng, nhập số tài khoản và tên chủ tài khoản. <b>Sau khi lưu sẽ bị khóa, không tự sửa được</b> nên hãy kiểm tra thật kỹ.</p>
@@ -22,13 +29,13 @@ export const panel = { key:'seller', title:'Nhà bán hàng', roles:['seller', '
         <label class="f">Số tài khoản<input type="text" id="wb-acc" inputmode="numeric" maxlength="19" value="${esc(bf.acc)}" ${bf.busy ? 'disabled' : ''}></label>
         <label class="f">Tên chủ tài khoản (không dấu, viết hoa)<input type="text" id="wb-holder" placeholder="NGUYEN VAN A" maxlength="60" value="${esc(bf.holder || '')}" ${bf.busy ? 'disabled' : ''}></label></div>
         <div class="row" style="margin-top:12px;gap:8px"><button class="btn" data-savebank ${bf.busy ? 'disabled' : ''}>${bf.busy ? 'Đang lưu…' : '💾 Lưu tài khoản'}</button></div></div>`;
-    return `<div class="section-heading"><h2>Ví nhà bán hàng</h2><p>${pct ? `Admin đang tài trợ <b>${pct}%</b> giá trị món cho khách đặt quán bạn. ` : 'Quán bạn hiện chưa được Admin tài trợ giảm giá. '}Khách được giảm, <b>quán vẫn nhận đủ tiền món</b>; phần giảm do Admin chịu được <b>cộng vào ví</b> khi đơn giao thành công. Bạn rút về tài khoản ngân hàng bằng cách gửi yêu cầu cho Admin.</p></div>
-      <div class="stat"><div class="card"><b>${money(w.bal)}</b><span class="muted">Số dư ví (rút được)</span></div><div class="card"><b>${money(w.earned)}</b><span class="muted">Tổng đã cộng vào ví</span></div><div class="card"><b>${money(w.used)}</b><span class="muted">Đã rút / đang chờ</span></div></div>
+    return `<div class="section-heading"><h2>Ví nhà bán hàng</h2><p>${pct ? `Admin đang tài trợ <b>${pct}%</b> giá trị món cho khách đặt quán bạn. ` : 'Quán bạn hiện chưa được Admin tài trợ giảm giá. '}Khách được giảm, <b>quán vẫn nhận đủ tiền món</b>; phần giảm do Admin chịu được <b>cộng vào ví</b> khi đơn giao thành công. ${cpct ? `Mỗi đơn giao thành công, nền tảng thu <b>hoa hồng ${cpct}%</b> trên tiền món quán nhận và <b>trừ thẳng vào ví</b> này. ` : ''}Admin có thể nạp tiền vào ví cho quán. Bạn rút về tài khoản ngân hàng bằng cách gửi yêu cầu cho Admin.</p></div>
+      <div class="stat"><div class="card"><b style="${w.bal < 0 ? 'color:var(--red)' : ''}">${money(w.bal)}</b><span class="muted">Số dư ví${w.bal < 0 ? ' (đang âm)' : ' (rút được)'}</span></div><div class="card"><b>${money(w.earned)}</b><span class="muted">Tổng đã cộng vào ví</span></div><div class="card"><b>${money(w.comm + w.deb)}</b><span class="muted">Hoa hồng / Admin trừ</span></div><div class="card"><b>${money(w.used)}</b><span class="muted">Đã rút / đang chờ</span></div></div>
       ${bankCard}
       <div class="card"><h3>Rút tiền</h3><label class="f">Số tiền muốn rút (đ)<input type="number" id="w-amt" min="${MIN_PAYOUT}" step="1000" value="${esc(bf.amt)}" placeholder="Tối thiểu ${money(MIN_PAYOUT)}"></label>
         <button class="btn" style="margin-top:12px" data-withdraw ${!bank || w.bal < MIN_PAYOUT ? 'disabled' : ''}>${!bank ? 'Nhập tài khoản ngân hàng trước' : w.bal < MIN_PAYOUT ? 'Số dư chưa đủ ' + money(MIN_PAYOUT) + ' để rút' : 'Gửi yêu cầu rút tiền'}</button></div>
       <div class="card"><h3>Lịch sử rút tiền</h3>${ps.length ? ps.map(p => `<div class="row sb" style="padding:6px 0;border-top:1px solid #eef0f2"><span><b>${money(p.amount)}</b><br><span class="muted">${esc(fmtTime(p.createdAt))} · ${esc(p.bankName || '')} ${esc(p.bankAccount || '')}</span></span><span class="${(PST[p.status] || ['', ''])[1]}">${esc((PST[p.status] || [p.status])[0])}</span></div>`).join('') : '<div class="muted">Chưa có yêu cầu rút nào</div>'}</div>
-      <div class="card"><h3>Các đơn được cộng vào ví</h3>${cr.length ? cr.map(o => `<div class="row sb" style="padding:6px 0;border-top:1px solid #eef0f2"><span>#${esc(o.code)} <span class="muted">· ${esc(fmtTime(o.updatedAt || o.createdAt))}${o.platformPct ? ' · ' + o.platformPct + '%' : ''}</span></span><b style="color:var(--g)">+${money(walletCredit(o))}</b></div>`).join('') : '<div class="muted">Chưa có đơn nào được cộng vào ví</div>'}</div>`;
+      <div class="card"><h3>Lịch sử biến động ví</h3>${log.length ? log.map(x => `<div class="row sb" style="padding:6px 0;border-top:1px solid #eef0f2"><span>${x.text} <span class="muted">· ${esc(x.t ? fmtTime(x.t) : '')}</span></span><b style="color:${x.amt < 0 ? 'var(--red)' : 'var(--g)'}">${x.amt < 0 ? '−' : '+'}${money(Math.abs(x.amt))}</b></div>`).join('') : '<div class="muted">Chưa có biến động nào</div>'}</div>`;
   }
 
   function orderCard(o) {
@@ -41,7 +48,7 @@ export const panel = { key:'seller', title:'Nhà bán hàng', roles:['seller', '
     return `<div class="card"><div class="row sb"><b>#${esc(o.code)}${o.viaSeller ? ' <span class="badge info">📝 Quán tạo hộ</span>' : ''}</b>${badge(o.status)}</div>${cust}${o.rating ? `<div style="margin-top:4px;color:#f5a623">${'★'.repeat(o.rating)}${'☆'.repeat(5 - o.rating)} <span class="muted">Khách đánh giá ${o.rating}/5 sao</span></div>` : ''}
       <ul class="items">${items}</ul>${o.note ? `<p class="muted">Ghi chú: ${esc(o.note)}</p>` : ''}
       <div class="row sb"><span>Tiền món quán nhận: <b class="total">${money(Math.max(0, (o.subtotal || 0) - (o.discount || 0) + sponsorOf(o)))}</b> <span class="muted">· phí ship khách trả cho shipper, không tính vào quán${o.shipperName ? ' · Shipper: ' + esc(o.shipperName) : ''}</span></span>
-      <span class="muted">${showC ? 'Quán xem đơn và giao theo thông tin khách' : 'Quán chỉ xem đơn – shipper nhận và giao'}</span></div>${sponsorOf(o) ? `<div class="muted" style="margin-top:6px">🎁 Tam Nông Ăn Gì ? giảm ${o.platformPct ? o.platformPct + '% ' : ''}cho khách: <b>${money(sponsorOf(o))}</b> – <b>quán vẫn nhận đủ</b>, số này được cộng vào <b>Ví</b> khi đơn giao thành công.</div>` : ''}${o.shopShip ? `<div class="muted" style="margin-top:6px">Quán hỗ trợ phí ship (freeship): <b>-${money(o.shopShip)}</b> · Quán thực nhận: <b>${money(Math.max(0, (o.subtotal || 0) - (o.discount || 0) + sponsorOf(o) - o.shopShip))}</b></div>` : ''}</div>`;
+      <span class="muted">${showC ? 'Quán xem đơn và giao theo thông tin khách' : 'Quán chỉ xem đơn – shipper nhận và giao'}</span></div>${sponsorOf(o) ? `<div class="muted" style="margin-top:6px">🎁 Tam Nông Ăn Gì ? giảm ${o.platformPct ? o.platformPct + '% ' : ''}cho khách: <b>${money(sponsorOf(o))}</b> – <b>quán vẫn nhận đủ</b>, số này được cộng vào <b>Ví</b> khi đơn giao thành công.</div>` : ''}${o.commission ? `<div class="muted" style="margin-top:6px">💼 Hoa hồng nền tảng${o.commissionPct ? ' ' + o.commissionPct + '%' : ''}: <b>-${money(o.commission)}</b> – trừ thẳng vào <b>Ví</b> khi đơn giao thành công.</div>` : ''}${o.shopShip ? `<div class="muted" style="margin-top:6px">Quán hỗ trợ phí ship (freeship): <b>-${money(o.shopShip)}</b> · Quán thực nhận: <b>${money(Math.max(0, (o.subtotal || 0) - (o.discount || 0) + sponsorOf(o) - o.shopShip))}</b></div>` : ''}</div>`;
   }
   function ordersTab() {
     const act = o => ['pending', 'confirmed', 'preparing', 'ready', 'delivering'].includes(o.status);
@@ -134,6 +141,7 @@ export const panel = { key:'seller', title:'Nhà bán hàng', roles:['seller', '
   }));
   track(fb.watchSettings(s => { settings = s; if (tab === 'orders' || (tab === 'ship' && !document.activeElement?.closest?.('input,textarea,select'))) draw(); }));
   track(fb.watchMyPayouts(me.uid, l => { payouts = l; if (tab === 'wallet') draw(); }));
+  track(fb.watchShopWalletTx(me.shopId, l => { wtx = l; if (tab === 'wallet') draw(); }));
   track(fb.watchMyBank(me.uid, b => { bank = b; if (tab === 'wallet') draw(); }));
   track(true ? fb.watchShopShipCalls(me.shopId, l => { shipCalls = l.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)); if (!document.activeElement?.closest?.('input,textarea,select')) draw(); }) : () => {});
   bindMenuEditor(root); bindImgUpload(root);

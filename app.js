@@ -138,6 +138,7 @@
   let shopsLoaded = false;
   const CART = { shop:null, q:{}, promo:'', shipPromo:'', note:'', address:null, loc:null, manual:false, pay:'cash' };   // manual = khách không chia sẻ được vị trí (chặn quyền / mở trong Facebook, Zalo…) → đặt đơn thủ công, shipper liên hệ xin vị trí sau
   /* Giảm giá do Admin tài trợ cho một số quán (Admin → Cửa hàng → Sửa quán → Tài trợ giảm giá %). Khách thấy giảm, quán vẫn nhận đủ tiền, phần giảm được cộng vào VÍ nhà bán hàng. */
+  const commPctOf = s => { const p = Number(s && s._d ? s._d.commissionPct : s && s.commissionPct); return p > 0 && p <= 50 ? p : 0; };   // Hoa hồng % Admin cắt từ TỪNG quán (shops/{id}.commissionPct), trừ vào ví quán khi đơn giao xong
   const platPctOf = s => { const p = Number(s && s._d ? s._d.sponsorPct : s && s.sponsorPct); return p > 0 && p <= 50 ? p : 0; };   // Admin tài trợ % cho TỪNG quán (shops/{id}.sponsorPct)
   /* Chế độ bảo trì (Admin bật ở Liên hệ → settings/app: maintenanceOn, maintenanceMsg). Khách vẫn xem được web nhưng thấy thông báo và không đặt được đơn. */
   const MAINT = { on:false, msg:'' };
@@ -1128,7 +1129,8 @@
     // voucher vận chuyển: giảm vào phần khách phải trả; shipper vẫn nhận đủ shipFull, phần chênh do Tam Nông Ăn Gì ? chịu (không tính vào quán)
     const shipPromo = q.mode === 'need-loc' ? null : findPromo(scode, sub, 'ship');
     const shipVoucherOff = shipPromo ? Math.min(ship, shipPromo.full ? ship : promoValue(shipPromo, ship)) : 0;
-    return { sub, disc, promo, promoOff, platOff, platPct, ship, shipPromo, shipVoucherOff, shipBase, night, wx, shipFull, shopShip, shipMode:q.mode, km:q.km, extraKm:q.extraKm, freeBase:hit, freeAll:hit && !!s.freeShipAll, toFree:(s.freeShipMin && !hit) ? s.freeShipMin - sub : 0, freeAllShop:!!s.freeShipAll, total:sub - disc - promoOff - platOff + ship - shipVoucherOff };
+    const commPct = commPctOf(s), comm = commPct > 0 ? Math.round(Math.max(0, sub - disc - promoOff) * commPct / 100) : 0;   // hoa hồng = % × tiền món quán nhận (sau giảm giá, đã gồm phần Admin tài trợ)
+    return { sub, disc, promo, promoOff, platOff, platPct, commPct, comm, ship, shipPromo, shipVoucherOff, shipBase, night, wx, shipFull, shopShip, shipMode:q.mode, km:q.km, extraKm:q.extraKm, freeBase:hit, freeAll:hit && !!s.freeShipAll, toFree:(s.freeShipMin && !hit) ? s.freeShipMin - sub : 0, freeAllShop:!!s.freeShipAll, total:sub - disc - promoOff - platOff + ship - shipVoucherOff };
   }
   function updateCartUI() {
     const bar = $('#cart-bar'), { s, lines } = cartData(); if (!bar || !s) return;
@@ -1303,7 +1305,7 @@
       const data = {
         code:'PN' + Date.now().toString().slice(-6), uid:S.user.uid, customerName:S.user.name, customerPhone:S.user.phone,
         address:`${addr}, ${S.area}`, note:(CART.note || '').trim(), shopId:s.id, shopName:s._d.name, shopPhone:s._d.phone || '', shopAddress:s._d.address || '', shopLat:s.lat ?? null, shopLng:s.lng ?? null, ...(manual ? { manualLoc:true } : { lat:CART.loc.lat, lng:CART.loc.lng, locAcc:CART.loc.acc }),   /* manualLoc: không có lat/lng, shipper tự xin vị trí và báo phí ship */
-        items:lines.map(l => ({ name:l.raw, price:l.price, qty:l.qty })), subtotal:c.sub, discount:c.disc + c.promoOff + c.platOff, ...(c.platOff ? { platformOff:c.platOff, platformPct:c.platPct } : {}), promoCode:c.promo ? c.promo.code : '',
+        items:lines.map(l => ({ name:l.raw, price:l.price, qty:l.qty })), subtotal:c.sub, discount:c.disc + c.promoOff + c.platOff, ...(c.platOff ? { platformOff:c.platOff, platformPct:c.platPct } : {}), ...(c.comm ? { commission:c.comm, commissionPct:c.commPct } : {}), promoCode:c.promo ? c.promo.code : '',
         shipFee:c.ship - c.shipVoucherOff, shipFull:c.shipFull, ...(c.shipVoucherOff ? { shipVoucherOff:c.shipVoucherOff, shipVoucherCode:c.shipPromo.code } : {}), ...(c.shopShip ? { adminShip:c.shopShip } : {})   /* phần ship hỗ trợ (freeship) do Admin chịu → vào ví tài xế, quán nhận đủ tiền món */, ...(c.night ? { nightFee:c.night } : {}), ...(c.wx ? { weatherFee:c.wx } : {}), distanceKm:c.km, total:c.total, payment:pay, ...(pay === 'bank' ? { payStatus:'unpaid' } : {}), status:'pending',
       };
       const ref = await FB.placeOrder(data);
@@ -1445,7 +1447,7 @@
   /* ----- bản đồ chọn điểm: kéo bản đồ để đưa ghim đỏ vào đúng chỗ ----- */
   /* ----- Bản đồ: ưu tiên Goong (khóa trong goong-config.js); chưa có khóa hoặc Goong lỗi thì dùng Leaflet + OpenStreetMap/Esri ----- */
   let GOONG = { map:'', api:'' }, GOONG_ERR = '';
-  import('./goong-config.js?v=20261208g').then(m => { GOONG = { map:String(m.GOONG_MAP_KEY || '').trim(), api:String(m.GOONG_API_KEY || '').trim() }; }).catch(() => {});
+  import('./goong-config.js?v=20261209a').then(m => { GOONG = { map:String(m.GOONG_MAP_KEY || '').trim(), api:String(m.GOONG_API_KEY || '').trim() }; }).catch(() => {});
   const LF = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.', GJ = 'https://cdn.jsdelivr.net/npm/@goongmaps/goong-js@1.0.9/dist/goong-js.';
   const loadAsset = (tag, attrs) => new Promise((ok, no) => { const e = document.createElement(tag); Object.assign(e, attrs); e.onload = ok; e.onerror = () => no(new Error(tag)); document.head.appendChild(e); });
   const loadLeaflet = () => window.L ? Promise.resolve() : Promise.all([loadAsset('link', { rel:'stylesheet', href:LF + 'css' }), loadAsset('script', { src:LF + 'js' })]);
@@ -1995,7 +1997,7 @@
   }
 
   /* Tải sẵn lớp dữ liệu Firebase ngay từ đầu (song song với việc vẽ trang) thay vì đợi vẽ xong mới tải */
-  const fbReady = import('./fb.js?v=20261208g'); fbReady.catch(() => {});
+  const fbReady = import('./fb.js?v=20261209a'); fbReady.catch(() => {});
   function boot() {
     const first = location.hash.slice(1);
     go(renderers[first] ? first : 'home', false);
@@ -2035,7 +2037,7 @@
     history.replaceState(null, '', '#' + S.tab);
     startSlider();
   }
-  import('./firebase-config.js?v=20261208g')
+  import('./firebase-config.js?v=20261209a')
     .then(m => { LIVE = !!m.firebaseConfig.apiKey && !/^(DAN_|YOUR_)/.test(m.firebaseConfig.apiKey); })
     .catch(() => {})
     .then(() => { if (LIVE) prepareLive(); boot(); if (LIVE) connectLive(); });

@@ -184,6 +184,23 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Sổ ví (walletTx): Admin nạp tiền (topup) / trừ tiền (debit) vào ví quán (kind = 'shop', có shopId) hoặc ví tài xế (kind = 'driver', có uid).
+    // Quán chỉ đọc được giao dịch của quán mình, tài xế chỉ đọc của mình; CHỈ Admin tạo / sửa / xóa. Hoa hồng theo đơn KHÔNG nằm ở đây mà nằm trên chính đơn hàng (orders.commission).
+    match /walletTx/{id} {
+      allow read: if signedIn() && (isAdmin()
+        || resource.data.get('uid', '') == request.auth.uid
+        || (isSeller() && resource.data.get('shopId', '') == me().shopId));
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['kind', 'shopId', 'uid', 'name', 'type', 'amount', 'note', 'by', 'createdAt', 'createdAtMs'])
+        && request.resource.data.kind in ['shop', 'driver']
+        && request.resource.data.type in ['topup', 'debit']
+        && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 1000000000
+        && request.resource.data.get('note', '') is string && request.resource.data.get('note', '').size() <= 200
+        && ((request.resource.data.kind == 'shop' && request.resource.data.shopId is string && exists(/databases/$(database)/documents/shops/$(request.resource.data.shopId)))
+            || (request.resource.data.kind == 'driver' && request.resource.data.uid is string && get(/databases/$(database)/documents/users/$(request.resource.data.uid)).data.role == 'shipper'));
+      allow update, delete: if isAdmin();
+    }
+
     // Đơn hàng
     match /orders/{id} {
       allow read: if signedIn() && (
@@ -233,6 +250,13 @@ service cloud.firestore {
           || (request.resource.data.get('type', 'food') in ['delivery', 'errand'] && request.resource.data.subtotal == 0
             && request.resource.data.discount == 0 && request.resource.data.shopId == 'svc-' + request.resource.data.type)
         )
+        // hoa hồng nền tảng (trừ vào ví quán khi đơn giao xong): khách KHÔNG tự bớt được. Đơn đồ ăn phải đúng = % Admin đặt cho quán (shops/{id}.commissionPct) × tiền món quán nhận (sai số ≤ 1đ); đơn Giao hàng / Mua hộ không có hoa hồng
+        && request.resource.data.get('commission', 0) is number
+        && ((request.resource.data.get('type', 'food') != 'food' && request.resource.data.get('commission', 0) == 0)
+            || (request.resource.data.get('type', 'food') == 'food'
+                && math.abs(request.resource.data.get('commission', 0)
+                    - (request.resource.data.subtotal - request.resource.data.discount + request.resource.data.get('platformOff', 0))
+                      * get(/databases/$(database)/documents/shops/$(request.resource.data.shopId)).data.get('commissionPct', 0) / 100) <= 1))
         // phần phí ship do Admin chịu (freeship / voucher ship) → cộng vào ví tài xế: số không âm, mỗi loại không quá 100.000đ
         && request.resource.data.get('adminShip', 0) is number && request.resource.data.get('adminShip', 0) >= 0 && request.resource.data.get('adminShip', 0) <= 100000
         && request.resource.data.get('shipVoucherOff', 0) is number && request.resource.data.get('shipVoucherOff', 0) >= 0 && request.resource.data.get('shipVoucherOff', 0) <= 100000

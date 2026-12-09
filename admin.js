@@ -1,9 +1,9 @@
-import { report, periodControl, metrics, note, dailyView, walletCredit, shipReport, shipMetrics, shipNote, shipDailyView, shipListView } from './revenue.js?v=20261208g';
-import { shopLink, copyText } from './shoplink.js?v=20261208g';
-import { fb, track, $, $$, esc, money, fmtTime, toDate, badge, payBadge, payText, STATUS, newestFirst, toast, menuEditorHtml, bindMenuEditor, readMenu, mapLink, imgUpHtml, bindImgUpload } from './panel.js?v=20261208g';
-import { parseWorkbook, parseShopsText } from './import-sheet.js?v=20261208g';
-import { readSheets, downloadShopTemplate } from './bulk.js?v=20261208g';
-import { isOpenNow, hoursText, hoursFormHtml, readHours, hoursFields, toMin } from './hours.js?v=20261208g';
+import { report, periodControl, metrics, note, dailyView, walletCredit, commissionOf, txCredit, txDebit, shipReport, shipMetrics, shipNote, shipDailyView, shipListView } from './revenue.js?v=20261209a';
+import { shopLink, copyText } from './shoplink.js?v=20261209a';
+import { fb, track, $, $$, esc, money, fmtTime, toDate, badge, payBadge, payText, STATUS, newestFirst, toast, menuEditorHtml, bindMenuEditor, readMenu, mapLink, imgUpHtml, bindImgUpload } from './panel.js?v=20261209a';
+import { parseWorkbook, parseShopsText } from './import-sheet.js?v=20261209a';
+import { readSheets, downloadShopTemplate } from './bulk.js?v=20261209a';
+import { isOpenNow, hoursText, hoursFormHtml, readHours, hoursFields, toMin } from './hours.js?v=20261209a';
 
 const SAMPLE = [
   { name:'Phở Bò Tam Nông', cat:'Phở • Món Việt', group:['Phở', 'Món Việt'], desc:'Phở bò gia truyền.', img:'pho.jpg', eta:'15 - 25 phút', shipFee:15000, freeShipMin:100000, sale:0, open:true, menu:[{ name:'Phở bò tái nạm', price:55000, available:true }, { name:'Trà đá', price:10000, available:true }] },
@@ -123,7 +123,7 @@ export const panel = { key:'admin', title:'Quản trị', roles:['admin'], rende
       <div class="f" data-hide="fashion service"><span>Chọn nhanh mức freeship cho quán này</span><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${[100000, 150000, 200000, 300000].map(v => `<button type="button" class="btn sm o" data-freeset="${v}">Từ ${v / 1000}K</button>`).join('')}<button type="button" class="btn sm o" data-freeset="0">Tắt freeship</button></div></div>
       <label class="sw" data-hide="fashion service"><input type="checkbox" id="f-freeall" ${s.freeShipAll ? 'checked' : ''}>Miễn phí TOÀN BỘ phí giao khi đạt mức trên (bỏ chọn = chỉ miễn phần phí cơ bản, khách vẫn trả km vượt)</label>
       <div class="grid">
-      <label class="f" data-hide="service">Giảm giá (%)<input type="number" id="f-sale" min="0" max="90" value="${s.sale ?? 0}"></label><label class="f" data-hide="service">🎁 Admin tài trợ giảm giá cho khách (%, 0 = không tài trợ) – khách được giảm, quán vẫn nhận đủ, phần giảm cộng vào ví quán<input type="number" id="f-sponsor" min="0" max="50" step="0.5" value="${Number(s.sponsorPct) || 0}"></label><label class="f">Điểm đánh giá (0–5, để 0 nếu quán mới) – khách đánh giá sau sẽ cộng dồn tiếp trên số này<input type="number" id="f-rate" min="0" max="5" step="0.1" value="${s.rate ?? 0}"></label>
+      <label class="f" data-hide="service">Giảm giá (%)<input type="number" id="f-sale" min="0" max="90" value="${s.sale ?? 0}"></label><label class="f" data-hide="service">🎁 Admin tài trợ giảm giá cho khách (%, 0 = không tài trợ) – khách được giảm, quán vẫn nhận đủ, phần giảm cộng vào ví quán<input type="number" id="f-sponsor" min="0" max="50" step="0.5" value="${Number(s.sponsorPct) || 0}"></label><label class="f" data-hide="service">💼 Hoa hồng nền tảng (%, 0 = không cắt) – mỗi đơn giao thành công, hệ thống TRỪ THẲNG vào ví quán = % × tiền món quán nhận (sau giảm giá)<input type="number" id="f-comm" min="0" max="50" step="0.5" value="${Number(s.commissionPct) || 0}"></label><label class="f">Điểm đánh giá (0–5, để 0 nếu quán mới) – khách đánh giá sau sẽ cộng dồn tiếp trên số này<input type="number" id="f-rate" min="0" max="5" step="0.1" value="${s.rate ?? 0}"></label>
       <label class="f">Số lượt đánh giá (nhập SỐ, VD: 120)<input type="text" id="f-rc" value="${n('rc')}"></label></div>
       <label class="f">Ảnh / logo quán</label>${imgUpHtml(s.img || '', 'f-img')}
       <label class="f">Mô tả<textarea id="f-desc">${n('desc')}</textarea></label>
@@ -233,41 +233,73 @@ export const panel = { key:'admin', title:'Quản trị', roles:['admin'], rende
       ${prev ? `<p class="muted" style="margin-top:12px">Mã QR thử (10.000đ). Hãy quét thử bằng app ngân hàng để chắc chắn đúng tài khoản trước khi bật:</p><img src="${prev}" alt="QR thử" style="width:100%;max-width:260px;border-radius:12px;border:1px solid var(--line)" onerror="this.outerHTML='<p class=muted>Không tạo được mã QR. Kiểm tra lại mã BIN và số tài khoản.</p>'">` : ''}</div>`;
   };
 
-  /* Ví tài xế: số dư = tổng phần ship Admin chịu (adminShip + voucher ship) của đơn đã giao (Google Sheet) − tiền đã rút/đang chờ rút */
+  /* ===== Nạp / trừ tiền ví (sổ ví walletTx) – dùng chung cho ví quán và ví tài xế ===== */
+  let walletTx = [], tf = { target:'', amount:'', note:'', busy:false };
+  const txAmt = t => Math.max(0, Number(t.amount) || 0);
+  const txTime = t => fmtTime(t.createdAt || t.createdAtMs);
+  const driverList = () => {
+    const m = new Map();
+    users.filter(u => u.role === 'shipper').forEach(u => m.set(u.uid, { uid:u.uid, name:u.name || '', phone:u.phone || '' }));
+    presence.forEach(p => { const id = p.uid || p.id; if (id && !m.has(id)) m.set(id, { uid:id, name:p.name || '', phone:p.phone || '' }); });
+    allPayouts.filter(p => p.kind !== 'shop').forEach(p => { if (p.uid && !m.has(p.uid)) m.set(p.uid, { uid:p.uid, name:p.name || '', phone:p.phone || '' }); });
+    return [...m.values()].sort((a, b) => String(a.name).localeCompare(String(b.name), 'vi'));
+  };
+  const driverName = uid => { const d = driverList().find(x => x.uid === uid); return d && (d.name || d.phone) || uid; };
+  const topupCard = kind => {
+    const isShop = kind === 'shop';
+    const opts = isShop ? shops.filter(x => !['fashion', 'service'].includes(x.sector)).map(x => [x.id, x.name || x.id]).sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'vi'))
+      : driverList().map(d => [d.uid, (d.name || d.uid) + (d.phone ? ' · ' + d.phone : '')]);
+    const hist = walletTx.filter(t => t.kind === kind).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)).slice(0, 40);
+    return `<div class="card"><h3>💸 Nạp / trừ tiền ví ${isShop ? 'quán' : 'tài xế'}</h3><p class="muted" style="margin:0 0 8px">Nạp tiền: cộng thẳng vào ví (VD quán chuyển khoản trước, hoặc bạn thưởng tài xế). Trừ tiền: dùng để điều chỉnh / thu lại. Ghi chú sẽ hiện cho ${isShop ? 'quán' : 'tài xế'} trong lịch sử ví.</p>
+      <div class="grid"><label class="f">${isShop ? 'Quán' : 'Tài xế'}<select id="tx-target"><option value="">— Chọn ${isShop ? 'quán' : 'tài xế'} —</option>${opts.map(([id, n]) => `<option value="${esc(id)}" ${tf.target === id ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <label class="f">Số tiền (đ)<input type="number" id="tx-amount" min="1000" step="1000" inputmode="numeric" value="${esc(tf.amount)}" placeholder="VD: 500000"></label>
+      <label class="f">Ghi chú<input type="text" id="tx-note" maxlength="200" value="${esc(tf.note)}" placeholder="VD: Quán chuyển khoản nạp ví ngày 09/12"></label></div>
+      <div class="row" style="margin-top:12px;gap:8px"><button class="btn" data-txadd="topup" ${tf.busy ? 'disabled' : ''}>➕ Nạp tiền vào ví</button><button class="btn o" data-txadd="debit" ${tf.busy ? 'disabled' : ''}>➖ Trừ tiền khỏi ví</button></div>
+      <h3 style="margin-top:16px">Lịch sử nạp / trừ gần đây</h3>${hist.length ? hist.map(t => `<div class="row sb" style="padding:6px 0;border-top:1px solid #eef0f2;gap:8px"><span><b>${esc(t.name || (isShop ? shopName(t.shopId) : driverName(t.uid)))}</b>${t.note ? ' · ' + esc(t.note) : ''}<br><span class="muted">${esc(txTime(t))}</span></span><span class="row" style="gap:8px"><b style="color:${t.type === 'debit' ? 'var(--red)' : 'var(--g)'}">${t.type === 'debit' ? '−' : '+'}${money(txAmt(t))}</b><button class="btn sm r" data-txdel="${esc(t.id)}" title="Xóa giao dịch này (hoàn tác)">Xóa</button></span></div>`).join('') : '<div class="muted">Chưa có giao dịch nạp / trừ nào</div>'}</div>`;
+  };
+  /* Ví tài xế: số dư = phần ship Admin chịu (adminShip + voucher ship) của đơn đã giao (Google Sheet) + tiền Admin nạp − tiền Admin trừ − tiền đã rút/đang chờ rút */
   const walletView = () => {
     const payouts = allPayouts.filter(p => p.kind !== 'shop'), cr = o => Number(o.adminShip || 0) + Number(o.shipVoucherOff || 0), by = new Map();
-    (revRows || []).forEach(o => { const c = cr(o); if (!(c > 0) || !o.shipperUid) return; const r = by.get(o.shipperUid) || { uid:o.shipperUid, name:'', earned:0, n:0 }; r.earned += c; r.n++; if (o.shipperName) r.name = o.shipperName; by.set(o.shipperUid, r); });
-    payouts.forEach(p => { if (!by.has(p.uid)) by.set(p.uid, { uid:p.uid, name:p.name || '', earned:0, n:0 }); });
+    const row = uid => { let r = by.get(uid); if (!r) { r = { uid, name:'', earned:0, n:0, top:0, deb:0 }; by.set(uid, r); } return r; };
+    (revRows || []).forEach(o => { const c = cr(o); if (!(c > 0) || !o.shipperUid) return; const r = row(o.shipperUid); r.earned += c; r.n++; if (o.shipperName) r.name = o.shipperName; });
+    walletTx.filter(t => t.kind === 'driver' && t.uid).forEach(t => { const r = row(t.uid); if (t.name && !r.name) r.name = t.name; if (t.type === 'debit') r.deb += txAmt(t); else r.top += txAmt(t); });
+    payouts.forEach(p => { const r = row(p.uid); if (!r.name) r.name = p.name || ''; });
     const sum = (uid, st) => payouts.filter(p => p.uid === uid && p.status === st).reduce((a, p) => a + Number(p.amount || 0), 0);
-    const rows = [...by.values()].map(r => { const paid = sum(r.uid, 'paid'), pend = sum(r.uid, 'pending'); return { ...r, paid, pend, bal:r.earned - paid - pend }; }).sort((a, b) => b.bal - a.bal);
-    const earnedOf = uid => (by.get(uid) || { earned:0 }).earned, paidOf = uid => sum(uid, 'paid');
+    const rows = [...by.values()].map(r => { const paid = sum(r.uid, 'paid'), pend = sum(r.uid, 'pending'); return { ...r, name:r.name || driverName(r.uid), paid, pend, bal:r.earned + r.top - r.deb - paid - pend }; }).sort((a, b) => b.bal - a.bal);
+    const availOf = uid => { const r = by.get(uid); return r ? r.earned + r.top - r.deb - sum(uid, 'paid') : 0; };
     const ts = p => (p.createdAt && p.createdAt.seconds) || 0;
     const pend = payouts.filter(p => p.status === 'pending').sort((a, b) => ts(a) - ts(b)), done = payouts.filter(p => p.status !== 'pending').sort((a, b) => ts(b) - ts(a)).slice(0, 30);
     const totalBal = rows.reduce((a, r) => a + Math.max(0, r.bal), 0);
-    return `<div class="section-heading"><h2>Ví tài xế</h2><p>Phần phí ship do Tam Nông Ăn Gì ? chịu (freeship quán, voucher ship) được cộng vào ví tài xế khi đơn giao xong. Tài xế gửi yêu cầu rút, bạn chuyển khoản rồi bấm xác nhận. Số liệu lấy từ Google Sheet (đơn vừa giao có thể chậm ~1 phút).</p></div>
+    return `<div class="section-heading"><h2>Ví tài xế</h2><p>Phần phí ship do Tam Nông Ăn Gì ? chịu (freeship quán, voucher ship) được cộng vào ví tài xế khi đơn giao xong. Bạn cũng có thể <b>nạp / trừ tiền thủ công</b> bên dưới. Tài xế gửi yêu cầu rút, bạn chuyển khoản rồi bấm xác nhận. Số liệu đơn lấy từ Google Sheet (đơn vừa giao có thể chậm ~1 phút).</p></div>
       <div class="card row sb" style="gap:8px"><span class="muted">${revBusy ? 'Đang tải dữ liệu từ Google Sheet…' : revErr ? `<span style="color:var(--red)">${esc(revErr)}</span>` : revRows ? 'Đã tải dữ liệu đơn đã giao' : 'Chưa tải dữ liệu'}</span><button class="btn sm o" data-revreload>Tải lại</button></div>
       <div class="stat revenue-stats"><div class="card"><span class="metric-icon">👛</span><span class="muted">Tổng số dư các ví</span><b>${money(totalBal)}</b></div><div class="card"><span class="metric-icon">⏳</span><span class="muted">Yêu cầu chờ chuyển</span><b>${money(pend.reduce((a, p) => a + Number(p.amount || 0), 0))}</b></div></div>
-      <div class="card"><h3>Yêu cầu rút tiền đang chờ</h3>${pend.length ? pend.map(p => { const over = Number(p.amount) > earnedOf(p.uid) - paidOf(p.uid); return `<div class="card" style="margin:8px 0 0;${over ? 'background:#fff7ed' : ''}"><div class="row sb"><span><b>${esc(p.name || p.uid)}</b> · ${esc(p.phone || '')}<br><span class="muted">${esc(fmtTime(p.createdAt))}</span></span><b style="font-size:18px">${money(p.amount)}</b></div><div style="margin:6px 0">🏦 ${esc(p.bankName || '')} · <b>${esc(p.bankAccount || '')}</b> · ${esc(p.bankHolder || '')}</div>${over ? '<div style="color:var(--red);font-weight:600;margin-bottom:6px">⚠ Vượt số dư tính được từ Sheet – hãy kiểm tra trước khi chuyển</div>' : ''}<div class="row"><button class="btn sm" data-payok="${p.id}">Đã chuyển khoản</button><button class="btn sm r" data-payno="${p.id}">Từ chối</button></div></div>`; }).join('') : '<div class="muted">Không có yêu cầu nào</div>'}</div>
-      <div class="card"><h3>Số dư từng tài xế</h3><div class="table-scroll"><table><thead><tr><th>Tài xế</th><th>Đơn</th><th>Đã cộng vào ví</th><th>Đã chuyển</th><th>Đang chờ</th><th>Số dư</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.name || r.uid)}</b></td><td>${r.n}</td><td>${money(r.earned)}</td><td>${money(r.paid)}</td><td>${money(r.pend)}</td><td><b>${money(r.bal)}</b></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Chưa có dữ liệu</td></tr>'}</tbody></table></div></div>
+      ${topupCard('driver')}
+      <div class="card"><h3>Yêu cầu rút tiền đang chờ</h3>${pend.length ? pend.map(p => { const over = Number(p.amount) > availOf(p.uid); return `<div class="card" style="margin:8px 0 0;${over ? 'background:#fff7ed' : ''}"><div class="row sb"><span><b>${esc(p.name || p.uid)}</b> · ${esc(p.phone || '')}<br><span class="muted">${esc(fmtTime(p.createdAt))}</span></span><b style="font-size:18px">${money(p.amount)}</b></div><div style="margin:6px 0">🏦 ${esc(p.bankName || '')} · <b>${esc(p.bankAccount || '')}</b> · ${esc(p.bankHolder || '')}</div>${over ? '<div style="color:var(--red);font-weight:600;margin-bottom:6px">⚠ Vượt số dư tính được từ Sheet – hãy kiểm tra trước khi chuyển</div>' : ''}<div class="row"><button class="btn sm" data-payok="${p.id}">Đã chuyển khoản</button><button class="btn sm r" data-payno="${p.id}">Từ chối</button></div></div>`; }).join('') : '<div class="muted">Không có yêu cầu nào</div>'}</div>
+      <div class="card"><h3>Số dư từng tài xế</h3><div class="table-scroll"><table><thead><tr><th>Tài xế</th><th>Đơn</th><th>Phí ship Admin chịu</th><th>Admin nạp</th><th>Admin trừ</th><th>Đã chuyển</th><th>Đang chờ</th><th>Số dư</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.name || r.uid)}</b></td><td>${r.n}</td><td>${money(r.earned)}</td><td>${money(r.top)}</td><td>${money(r.deb)}</td><td>${money(r.paid)}</td><td>${money(r.pend)}</td><td><b style="${r.bal < 0 ? 'color:var(--red)' : ''}">${money(r.bal)}</b></td></tr>`).join('') || '<tr><td colspan="8" class="muted">Chưa có dữ liệu</td></tr>'}</tbody></table></div></div>
       <div class="card"><h3>Lịch sử đã xử lý</h3>${done.length ? done.map(p => `<div class="row sb" style="padding:6px 0;border-top:1px solid #eef0f2"><span><b>${esc(p.name || p.uid)}</b> · ${money(p.amount)}<br><span class="muted">${esc(fmtTime(p.createdAt))} · ${esc(p.bankName || '')} ${esc(p.bankAccount || '')}</span></span><span class="badge">${p.status === 'paid' ? 'Đã chuyển khoản' : 'Từ chối'}</span></div>`).join('') : '<div class="muted">Chưa có</div>'}</div>`;
   };
-  /* Ví nhà bán hàng: số dư = tổng phần Admin tài trợ giảm giá (platformOff) của đơn đã giao từ mốc SPONSOR_WALLET_FROM (Google Sheet) − tiền đã rút/đang chờ rút */
+  /* Ví nhà bán hàng: số dư = phần Admin tài trợ giảm giá (platformOff, từ mốc SPONSOR_WALLET_FROM) + tiền Admin nạp − tiền Admin trừ − HOA HỒNG nền tảng (commission) của đơn đã giao − tiền đã rút/đang chờ rút */
   const shopWalletView = () => {
     const payouts = allPayouts.filter(p => p.kind === 'shop'), by = new Map();
-    (revRows || []).forEach(o => { const c = walletCredit(o); if (!(c > 0) || !o.shopId) return; const r = by.get(o.shopId) || { id:o.shopId, earned:0, n:0 }; r.earned += c; r.n++; by.set(o.shopId, r); });
-    payouts.forEach(p => { if (p.shopId && !by.has(p.shopId)) by.set(p.shopId, { id:p.shopId, earned:0, n:0 }); });
+    const row = id => { let r = by.get(id); if (!r) { r = { id, earned:0, n:0, comm:0, cn:0, top:0, deb:0 }; by.set(id, r); } return r; };
+    (revRows || []).forEach(o => { if (!o.shopId) return; const c = walletCredit(o), cm = commissionOf(o); if (c > 0) { const r = row(o.shopId); r.earned += c; r.n++; } if (cm > 0) { const r = row(o.shopId); r.comm += cm; r.cn++; } });
+    walletTx.filter(t => t.kind === 'shop' && t.shopId).forEach(t => { const r = row(t.shopId); if (t.type === 'debit') r.deb += txAmt(t); else r.top += txAmt(t); });
+    payouts.forEach(p => { if (p.shopId) row(p.shopId); });
+    shops.filter(x => Number(x.commissionPct) > 0 || Number(x.sponsorPct) > 0).forEach(x => row(x.id));
     const sum = (id, st) => payouts.filter(p => p.shopId === id && p.status === st).reduce((a, p) => a + Number(p.amount || 0), 0);
-    const rows = [...by.values()].map(r => { const paid = sum(r.id, 'paid'), pend = sum(r.id, 'pending'); return { ...r, paid, pend, bal:r.earned - paid - pend }; }).sort((a, b) => b.bal - a.bal);
-    const earnedOf = id => (by.get(id) || { earned:0 }).earned, paidOf = id => sum(id, 'paid');
+    const rows = [...by.values()].map(r => { const paid = sum(r.id, 'paid'), pend = sum(r.id, 'pending'); return { ...r, paid, pend, bal:r.earned + r.top - r.deb - r.comm - paid - pend }; }).sort((a, b) => b.bal - a.bal);
+    const availOf = id => { const r = by.get(id); return r ? r.earned + r.top - r.deb - r.comm - sum(id, 'paid') : 0; };
     const ts = p => (p.createdAt && p.createdAt.seconds) || 0;
     const pend = payouts.filter(p => p.status === 'pending').sort((a, b) => ts(a) - ts(b)), done = payouts.filter(p => p.status !== 'pending').sort((a, b) => ts(b) - ts(a)).slice(0, 30);
-    const totalBal = rows.reduce((a, r) => a + Math.max(0, r.bal), 0), sponsored = shops.filter(x => Number(x.sponsorPct) > 0);
-    return `<div class="section-heading"><h2>Ví quán</h2><p>Quán được bạn tài trợ giảm giá: khách trả ít hơn, quán vẫn nhận đủ tiền món, phần giảm được cộng vào ví quán khi đơn giao xong. Quán nhập tài khoản ngân hàng (hệ thống đã kiểm tra tên chủ TK) rồi gửi yêu cầu rút; bạn chuyển khoản và bấm xác nhận. Số liệu lấy từ Google Sheet (đơn vừa giao có thể chậm ~1 phút).</p></div>
+    const totalBal = rows.reduce((a, r) => a + Math.max(0, r.bal), 0), totalComm = rows.reduce((a, r) => a + r.comm, 0), sponsored = shops.filter(x => Number(x.sponsorPct) > 0), commShops = shops.filter(x => Number(x.commissionPct) > 0);
+    return `<div class="section-heading"><h2>Ví quán</h2><p>Ví quán gồm: phần giảm giá bạn tài trợ (quán vẫn nhận đủ tiền món) + tiền bạn <b>nạp thủ công</b>; bị trừ <b>hoa hồng nền tảng</b> theo % của từng quán trên mỗi đơn giao thành công (trừ thẳng vào ví, số dư có thể âm). Quán nhập tài khoản ngân hàng (hệ thống đã kiểm tra tên chủ TK) rồi gửi yêu cầu rút; bạn chuyển khoản và bấm xác nhận. Số liệu đơn lấy từ Google Sheet (đơn vừa giao có thể chậm ~1 phút).</p></div>
       <div class="card row sb" style="gap:8px"><span class="muted">${revBusy ? 'Đang tải dữ liệu từ Google Sheet…' : revErr ? `<span style="color:var(--red)">${esc(revErr)}</span>` : revRows ? 'Đã tải dữ liệu đơn đã giao' : 'Chưa tải dữ liệu'}</span><button class="btn sm o" data-revreload>Tải lại</button></div>
-      <div class="stat revenue-stats"><div class="card"><span class="metric-icon">👛</span><span class="muted">Tổng số dư các ví quán</span><b>${money(totalBal)}</b></div><div class="card"><span class="metric-icon">⏳</span><span class="muted">Yêu cầu chờ chuyển</span><b>${money(pend.reduce((a, p) => a + Number(p.amount || 0), 0))}</b></div></div>
+      <div class="stat revenue-stats"><div class="card"><span class="metric-icon">👛</span><span class="muted">Tổng số dư các ví quán</span><b>${money(totalBal)}</b></div><div class="card"><span class="metric-icon">💼</span><span class="muted">Hoa hồng đã thu (từ đơn đã tải)</span><b>${money(totalComm)}</b></div><div class="card"><span class="metric-icon">⏳</span><span class="muted">Yêu cầu chờ chuyển</span><b>${money(pend.reduce((a, p) => a + Number(p.amount || 0), 0))}</b></div></div>
+      ${topupCard('shop')}
+      <div class="card"><h3>Quán đang bị cắt hoa hồng</h3>${commShops.length ? commShops.map(x => `<div class="row sb" style="padding:4px 0"><span>${esc(x.name)}</span><b>${Number(x.commissionPct)}%</b></div>`).join('') : '<div class="muted">Chưa quán nào. Vào tab Cửa hàng → Sửa → nhập “Hoa hồng nền tảng (%)”.</div>'}</div>
       <div class="card"><h3>Quán đang được tài trợ</h3>${sponsored.length ? sponsored.map(x => `<div class="row sb" style="padding:4px 0"><span>${esc(x.name)}</span><b>${Number(x.sponsorPct)}%</b></div>`).join('') : '<div class="muted">Chưa quán nào. Vào tab Cửa hàng → Sửa → nhập “Tài trợ giảm giá (%)”.</div>'}</div>
-      <div class="card"><h3>Yêu cầu rút tiền đang chờ</h3>${pend.length ? pend.map(p => { const over = Number(p.amount) > earnedOf(p.shopId) - paidOf(p.shopId); return `<div class="card" style="margin:8px 0 0;${over ? 'background:#fff7ed' : ''}"><div class="row sb"><span><b>${esc(p.name || shopName(p.shopId))}</b> · ${esc(p.phone || '')}<br><span class="muted">${esc(fmtTime(p.createdAt))}</span></span><b style="font-size:18px">${money(p.amount)}</b></div><div style="margin:6px 0">🏦 ${esc(p.bankName || '')} · <b>${esc(p.bankAccount || '')}</b> · ${esc(p.bankHolder || '')} <span class="badge ok">✓ Đã xác minh tên</span></div>${over ? '<div style="color:var(--red);font-weight:600;margin-bottom:6px">⚠ Vượt số dư tính được từ Sheet – hãy kiểm tra trước khi chuyển</div>' : ''}<div class="row"><button class="btn sm" data-payok="${p.id}">Đã chuyển khoản</button><button class="btn sm r" data-payno="${p.id}">Từ chối</button></div></div>`; }).join('') : '<div class="muted">Không có yêu cầu nào</div>'}</div>
-      <div class="card"><h3>Số dư từng quán</h3><div class="table-scroll"><table><thead><tr><th>Quán</th><th>Đơn</th><th>Đã cộng vào ví</th><th>Đã chuyển</th><th>Đang chờ</th><th>Số dư</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(shopName(r.id))}</b></td><td>${r.n}</td><td>${money(r.earned)}</td><td>${money(r.paid)}</td><td>${money(r.pend)}</td><td><b>${money(r.bal)}</b></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Chưa có dữ liệu</td></tr>'}</tbody></table></div></div>
+      <div class="card"><h3>Yêu cầu rút tiền đang chờ</h3>${pend.length ? pend.map(p => { const over = Number(p.amount) > availOf(p.shopId); return `<div class="card" style="margin:8px 0 0;${over ? 'background:#fff7ed' : ''}"><div class="row sb"><span><b>${esc(p.name || shopName(p.shopId))}</b> · ${esc(p.phone || '')}<br><span class="muted">${esc(fmtTime(p.createdAt))}</span></span><b style="font-size:18px">${money(p.amount)}</b></div><div style="margin:6px 0">🏦 ${esc(p.bankName || '')} · <b>${esc(p.bankAccount || '')}</b> · ${esc(p.bankHolder || '')} <span class="badge ok">✓ Đã xác minh tên</span></div>${over ? '<div style="color:var(--red);font-weight:600;margin-bottom:6px">⚠ Vượt số dư tính được từ Sheet – hãy kiểm tra trước khi chuyển</div>' : ''}<div class="row"><button class="btn sm" data-payok="${p.id}">Đã chuyển khoản</button><button class="btn sm r" data-payno="${p.id}">Từ chối</button></div></div>`; }).join('') : '<div class="muted">Không có yêu cầu nào</div>'}</div>
+      <div class="card"><h3>Số dư từng quán</h3><div class="table-scroll"><table><thead><tr><th>Quán</th><th>Đơn tài trợ</th><th>Tiền tài trợ</th><th>Admin nạp</th><th>Admin trừ</th><th>Đơn bị cắt</th><th>Hoa hồng đã trừ</th><th>Đã chuyển</th><th>Đang chờ</th><th>Số dư</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(shopName(r.id))}</b></td><td>${r.n}</td><td>${money(r.earned)}</td><td>${money(r.top)}</td><td>${money(r.deb)}</td><td>${r.cn}</td><td>${money(r.comm)}</td><td>${money(r.paid)}</td><td>${money(r.pend)}</td><td><b style="${r.bal < 0 ? 'color:var(--red)' : ''}">${money(r.bal)}</b></td></tr>`).join('') || '<tr><td colspan="10" class="muted">Chưa có dữ liệu</td></tr>'}</tbody></table></div></div>
       <div class="card"><h3>Lịch sử đã xử lý</h3>${done.length ? done.map(p => `<div class="row sb" style="padding:6px 0;border-top:1px solid #eef0f2"><span><b>${esc(p.name || shopName(p.shopId))}</b> · ${money(p.amount)}<br><span class="muted">${esc(fmtTime(p.createdAt))} · ${esc(p.bankName || '')} ${esc(p.bankAccount || '')}</span></span><span class="badge">${p.status === 'paid' ? 'Đã chuyển khoản' : 'Từ chối'}</span></div>`).join('') : '<div class="muted">Chưa có</div>'}</div>`;
   };
   /* Phụ phí thời tiết xấu: Admin bật/tắt + chỉnh mức. Khách thấy thêm dòng phụ phí khi đặt đơn, shipper nhận khoản này (kể cả đơn freeship). */
@@ -396,6 +428,7 @@ export const panel = { key:'admin', title:'Quản trị', roles:['admin'], rende
   track(fb.watchNewShipCalls((l, e) => { shipCalls = l.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)); shipCalls.forEach(c => { const k = fb.shipPhoneKey(c.customerPhone); if (k in savedLoc) return; savedLoc[k] = null; fb.getShipCustomer(c.customerPhone).then(d => { if (!d) return; savedLoc[k] = d; if (sf && sf.id === c.id && !sf.link.trim()) { sfInit(c); draw(); return; } if (tab === 'shipcalls' && !document.activeElement?.closest?.('input,textarea,select')) draw(); }).catch(e => { console.warn('Không đọc được vị trí khách đã lưu', e); delete savedLoc[k]; }); }); if (sf && !shipCalls.some(c => c.id === sf.id)) sf = null; if (!document.activeElement?.closest?.('input,textarea,select')) draw(); }));
   track(fb.watchPromos(l => { promos = l; if (tab === 'promos') draw(); }));
   track(fb.watchPayouts(l => { allPayouts = l; draw(); }));
+  track(fb.watchWalletTx(l => { walletTx = l; if ((tab === 'wallet' || tab === 'shopwallet') && !document.activeElement?.closest?.('input,textarea,select')) draw(); }));
   track(fb.watchSettings(s => { settings = s; if (tab === 'settings') draw(); }));
   /* Đếm số đơn đã giao của từng quán và lưu vào quán (trường sold) để khách thấy mục “Bán chạy”. Chạy khi Admin mở trang quản lý. */
   let soldT; const syncSold = () => { clearTimeout(soldT); soldT = setTimeout(() => {
@@ -573,7 +606,7 @@ export const panel = { key:'admin', title:'Quản trị', roles:['admin'], rende
         if (!v('f-name')) return toast('Nhập tên quán');
         if (v('f-sector') === 'service' && !v('f-phone')) return toast('Dịch vụ cần có SĐT liên hệ để khách bấm Gọi / Zalo');
         const hr = readHours('f', root); if (hr.error) return toast(hr.error);
-        const d = { name:v('f-name'), sector:v('f-sector') || 'food', cat:v('f-cat'), group:v('f-group').split(',').map(x => x.trim()).filter(Boolean), phone:v('f-phone'), zalo:v('f-zalo').replace(/[^\d+]/g, ''), address:v('f-address'), eta:v('f-eta'), shipFee:Math.max(0, +v('f-ship') || 0), freeShipMin:Math.max(0, +v('f-free') || 0), freeShipAll:$('#f-freeall').checked, sale:Math.min(90, Math.max(0, +v('f-sale') || 0)), sponsorPct:Math.min(50, Math.max(0, Math.round((+v('f-sponsor') || 0) * 10) / 10)), rate:Math.min(5, Math.max(0, +v('f-rate') || 0)), rc:v('f-rc'), img:v('f-img'), desc:v('f-desc'), open:$('#f-open').checked, featured:$('#f-feat').checked, hotHome:$('#f-hothome').checked, menu:readMenu(root), ...hr.fields };
+        const d = { name:v('f-name'), sector:v('f-sector') || 'food', cat:v('f-cat'), group:v('f-group').split(',').map(x => x.trim()).filter(Boolean), phone:v('f-phone'), zalo:v('f-zalo').replace(/[^\d+]/g, ''), address:v('f-address'), eta:v('f-eta'), shipFee:Math.max(0, +v('f-ship') || 0), freeShipMin:Math.max(0, +v('f-free') || 0), freeShipAll:$('#f-freeall').checked, sale:Math.min(90, Math.max(0, +v('f-sale') || 0)), sponsorPct:Math.min(50, Math.max(0, Math.round((+v('f-sponsor') || 0) * 10) / 10)), commissionPct:Math.min(50, Math.max(0, Math.round((+v('f-comm') || 0) * 10) / 10)), rate:Math.min(5, Math.max(0, +v('f-rate') || 0)), rc:v('f-rc'), img:v('f-img'), desc:v('f-desc'), open:$('#f-open').checked, featured:$('#f-feat').checked, hotHome:$('#f-hothome').checked, menu:readMenu(root), ...hr.fields };
         /* Admin chỉnh điểm / số lượt đánh giá → đặt lại mốc cộng dồn (rateSum, rateCount). Khách đánh giá sau đó sẽ cộng tiếp trên mốc này, không quay về số thật. */
         if (!edit.id || d.rate !== (+edit.rate || 0) || d.rc !== (edit.rc || '')) {
           const cnt = parseInt(d.rc, 10) || (d.rate > 0 ? 10 : 0);   // chưa nhập số lượt mà có điểm → coi như 10 lượt
@@ -726,5 +759,23 @@ export const panel = { key:'admin', title:'Quản trị', roles:['admin'], rende
     }
     const d = e.target.closest('[data-sfdel]');
     if (d) { if (!confirm('Bỏ yêu cầu gọi ship này?')) return; try { await fb.patchShipCall(d.dataset.sfdel, { status:'cancelled' }); toast('Đã bỏ yêu cầu'); } catch (er) { toast(fb.errMsg(er)); } }
+  });
+  /* ---- Nạp / trừ tiền ví quán & tài xế ---- */
+  root.addEventListener('input', e => { const k = { 'tx-amount':'amount', 'tx-note':'note' }[e.target.id]; if (k) tf[k] = e.target.value; });
+  root.addEventListener('change', e => { if (e.target.id === 'tx-target') tf.target = e.target.value; });
+  root.addEventListener('click', async e => {
+    const del = e.target.closest('[data-txdel]');
+    if (del) { if (!confirm('Xóa giao dịch nạp / trừ này? Số dư ví sẽ được tính lại như chưa có giao dịch.')) return; try { await fb.removeWalletTx(del.dataset.txdel); toast('Đã xóa giao dịch'); } catch (er) { toast(fb.errMsg(er)); } return; }
+    const add = e.target.closest('[data-txadd]'); if (!add || tf.busy) return;
+    const kind = tab === 'wallet' ? 'driver' : 'shop', type = add.dataset.txadd, amt = Math.round(Number(tf.amount) || 0);
+    if (!tf.target) return toast(kind === 'shop' ? 'Hãy chọn quán' : 'Hãy chọn tài xế');
+    if (!(amt >= 1000)) return toast('Số tiền tối thiểu 1.000đ');
+    if (amt > 1000000000) return toast('Số tiền quá lớn');
+    const who = kind === 'shop' ? shopName(tf.target) : driverName(tf.target);
+    if (!confirm((type === 'topup' ? 'NẠP ' : 'TRỪ ') + money(amt) + (type === 'topup' ? ' vào ví của ' : ' khỏi ví của ') + who + '?' + (tf.note ? '\nGhi chú: ' + tf.note : ''))) return;
+    tf.busy = true; draw();
+    try { await fb.addWalletTx({ kind, ...(kind === 'shop' ? { shopId:tf.target } : { uid:tf.target }), name:who, type, amount:amt, note:String(tf.note || '').trim().slice(0, 200), by:me.uid }); tf.amount = ''; tf.note = ''; toast(type === 'topup' ? 'Đã nạp tiền vào ví' : 'Đã trừ tiền khỏi ví'); }
+    catch (er) { toast(fb.errMsg(er)); }
+    tf.busy = false; draw();
   });
 } };

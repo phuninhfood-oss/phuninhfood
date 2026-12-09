@@ -1,22 +1,29 @@
-import { shipBook } from './shipbook.js?v=20261208g';
-import { navHtml, fb, track, $, $$, esc, money, fmtTime, sameDay, badge, payText, newestFirst, toast, beep, mapLink, dirLink } from './panel.js?v=20261208g';
+import { shipBook } from './shipbook.js?v=20261209a';
+import { txCredit, txDebit } from './revenue.js?v=20261209a';
+import { navHtml, fb, track, $, $$, esc, money, fmtTime, sameDay, badge, payText, newestFirst, toast, beep, mapLink, dirLink } from './panel.js?v=20261209a';
 
 export const panel = { key:'shipper', title:'Shipper', roles:['shipper', 'admin'], render(root, me) {
-  let tab = 'open', open = [], mine = [], err = '', pay = [], wf = null;
+  let tab = 'open', open = [], mine = [], err = '', pay = [], wtx = [], wf = null;
   try { wf = JSON.parse(localStorage.getItem('lt_shipBank') || 'null'); } catch (e) {}
   wf = { amt:'', bankName:'', bankAccount:'', bankHolder:'', ...(wf || {}) };
   /* Gọi ship (book ship): yêu cầu của quán hiện thẳng ở tab Chờ nhận cho MỌI shipper; nhận xong tự liên hệ khách xin vị trí (xem shipbook.js). Admin xem trang này thì không nhận được. */
   let book = null;
-  const wallet = () => { const earned = mine.filter(o => o.status === 'done').reduce((a, o) => a + credit(o), 0), used = pay.filter(p => p.status !== 'rejected').reduce((a, p) => a + Number(p.amount || 0), 0); return { earned, used, bal:Math.max(0, earned - used) }; };
+  const wallet = () => { const top = txCredit(wtx), deb = txDebit(wtx), earned = mine.filter(o => o.status === 'done').reduce((a, o) => a + credit(o), 0) + top, used = pay.filter(p => p.status !== 'rejected').reduce((a, p) => a + Number(p.amount || 0), 0); return { earned, top, deb, used, bal:earned - deb - used }; };
+  const walletLog = () => {
+    const L = [];
+    mine.filter(o => o.status === 'done' && credit(o) > 0).forEach(o => { const d = o.updatedAt?.toDate ? o.updatedAt.toDate() : (o.updatedAt?.seconds ? new Date(o.updatedAt.seconds * 1000) : null); L.push({ t:d ? d.getTime() : 0, text:'Đơn #' + esc(o.code) + ' · phí ship Admin chịu', amt:credit(o) }); });
+    wtx.forEach(x => L.push({ t:Number(x.createdAtMs) || 0, text:(x.type === 'debit' ? 'Admin trừ tiền' : 'Admin nạp tiền') + (x.note ? ' · ' + esc(x.note) : ''), amt:(x.type === 'debit' ? -1 : 1) * (Number(x.amount) || 0) }));
+    return L.sort((a, b) => b.t - a.t).slice(0, 60);
+  };
   const PST = { pending:['Chờ Admin chuyển', 'bankwait'], paid:['Đã chuyển khoản', 'bank'], rejected:['Bị từ chối (đã hoàn lại ví)', ''] };
   const walletBody = () => {
-    const w = wallet(), cr = mine.filter(o => o.status === 'done' && credit(o) > 0).sort(newestFirst).slice(0, 40), ps = [...pay].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).slice(0, 20);
-    return `<div class="stat"><div class="card"><b>${money(w.bal)}</b><span class="muted">Số dư ví (rút được)</span></div><div class="card"><b>${money(w.earned)}</b><span class="muted">Tổng đã cộng vào ví</span></div><div class="card"><b>${money(w.used)}</b><span class="muted">Đã rút / đang chờ</span></div></div>
+    const w = wallet(), log = walletLog(), ps = [...pay].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).slice(0, 20);
+    return `<div class="stat"><div class="card"><b style="${w.bal < 0 ? 'color:var(--red)' : ''}">${money(w.bal)}</b><span class="muted">Số dư ví${w.bal < 0 ? ' (đang âm)' : ' (rút được)'}</span></div><div class="card"><b>${money(w.earned)}</b><span class="muted">Tổng đã cộng vào ví</span></div><div class="card"><b>${money(w.used)}</b><span class="muted">Đã rút / đang chờ</span></div>${w.deb > 0 ? `<div class="card"><b>${money(w.deb)}</b><span class="muted">Admin trừ</span></div>` : ''}</div>
       <div class="card"><h3>Rút tiền về tài khoản ngân hàng</h3><p class="muted" style="margin:0 0 8px">Ví gồm phần phí ship do Tam Nông Ăn Gì ? chịu (freeship, voucher ship) của các đơn đã giao xong. Admin sẽ chuyển khoản rồi bấm xác nhận.</p>
         <div class="grid"><label class="f">Số tiền muốn rút (đ)<input type="number" id="w-amt" min="10000" step="1000" value="${esc(wf.amt)}" placeholder="Tối thiểu 10.000"></label><label class="f">Ngân hàng<input type="text" id="w-bank" value="${esc(wf.bankName)}" placeholder="VD: Vietcombank"></label><label class="f">Số tài khoản<input type="text" id="w-acc" inputmode="numeric" value="${esc(wf.bankAccount)}"></label><label class="f">Tên chủ tài khoản<input type="text" id="w-holder" value="${esc(wf.bankHolder)}"></label></div>
         <button class="btn" style="margin-top:12px" data-withdraw ${w.bal < 10000 ? 'disabled' : ''}>${w.bal < 10000 ? 'Số dư chưa đủ 10.000đ' : 'Gửi yêu cầu rút tiền'}</button></div>
       <div class="card"><h3>Lịch sử rút tiền</h3>${ps.length ? ps.map(p => `<div class="row sb" style="padding:6px 0;border-top:1px solid #eef0f2"><span><b>${money(p.amount)}</b><br><span class="muted">${esc(fmtTime(p.createdAt))} · ${esc(p.bankName || '')} ${esc(p.bankAccount || '')}</span></span><span class="${(PST[p.status] || ['', ''])[1]}">${esc((PST[p.status] || [p.status])[0])}</span></div>`).join('') : '<div class="muted">Chưa có yêu cầu rút nào</div>'}</div>
-      <div class="card"><h3>Các đơn được cộng vào ví</h3>${cr.length ? cr.map(o => `<div class="row sb" style="padding:6px 0;border-top:1px solid #eef0f2"><span>#${esc(o.code)} <span class="muted">· ${esc(fmtTime(o.updatedAt || o.createdAt))}</span></span><b style="color:var(--g)">+${money(credit(o))}</b></div>`).join('') : '<div class="muted">Chưa có đơn nào được cộng vào ví</div>'}</div>`;
+      <div class="card"><h3>Lịch sử biến động ví</h3>${log.length ? log.map(x => `<div class="row sb" style="padding:6px 0;border-top:1px solid #eef0f2"><span>${x.text} <span class="muted">· ${esc(x.t ? fmtTime(x.t) : '')}</span></span><b style="color:${x.amt < 0 ? 'var(--red)' : 'var(--g)'}">${x.amt < 0 ? '−' : '+'}${money(Math.abs(x.amt))}</b></div>`).join('') : '<div class="muted">Chưa có biến động nào</div>'}</div>`;
   };
   /* ONLINE / OFFLINE: chỉ shipper đang ONLINE mới được báo đơn mới về Zalo (admin xem được ai đang online) */
   const canToggle = me.role === 'shipper';
@@ -107,6 +114,7 @@ export const panel = { key:'shipper', title:'Shipper', roles:['shipper', 'admin'
   let first = true;
   track(fb.watchOpenOrders( (l, e) => { err = e ? fb.errMsg(e) : ''; if (!first && l.length > open.length) { refreshPos(); beep(); toast('Có đơn mới chờ giao!'); } open = l; first = false; draw(); }));
   if (canToggle) track(fb.watchMyPayouts(me.uid, l => { pay = l; draw(); }));
+  if (canToggle) track(fb.watchMyWalletTx(me.uid, l => { wtx = l; if (tab === 'wallet') draw(); }));
   root.addEventListener('input', e => { const m = { 'w-amt':'amt', 'w-bank':'bankName', 'w-acc':'bankAccount', 'w-holder':'bankHolder' }[e.target.id]; if (m) wf[m] = e.target.value; });
   track(fb.watchShipperOrders(me.uid, (l, e) => { if (e) err = fb.errMsg(e); mine = l; draw(); }));
   root.addEventListener('click', async e => {

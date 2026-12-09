@@ -1,6 +1,6 @@
 /* Báo cáo doanh thu: chỉ đơn hoàn thành, không gồm phí giao hàng.
    Dùng updatedAt (thời điểm đơn hoàn thành), theo múi giờ trình duyệt. */
-import { money, esc, toDate } from './panel.js?v=20261208g';
+import { money, esc, toDate } from './panel.js?v=20261209a';
 const dateKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 /* Quán thực nhận = tiền món − giảm giá − phí ship quán hỗ trợ + phần giảm giá do Tam Nông Ăn Gì ? chịu (platformOff: khách được giảm nhưng quán vẫn nhận đủ, Admin bù lại) */
 /* Đơn 29/11/2026 (giờ VN) Admin chịu giảm 10% nhưng chưa ghi platformOff: tự nhận ra đơn giảm đúng 10% tiền món và coi như Admin tài trợ (cộng vào ví quán). Đơn đã có platformOff thì giữ nguyên, không cộng đôi. */
@@ -19,6 +19,14 @@ export const subsidyOf = o => Math.max(0, sponsorOf(o));
 /* Ví nhà bán hàng: số tiền Admin tài trợ (platformOff) của đơn đã giao được CỘNG VÀO VÍ quán. Chỉ tính đơn tạo từ mốc này trở đi (00:00 12/11/2026 giờ VN) để không tính lại những đơn trước đây đã bù lỗ theo ngày. */
 export const SPONSOR_WALLET_FROM = Date.UTC(2026, 10, 11, 17, 0, 0);
 export const walletCredit = o => { const v = subsidyOf(o); if (!v) return 0; const d = toDate(o.createdAt || o.updatedAt); return d && d.getTime() >= SPONSOR_WALLET_FROM ? v : 0; };
+/* Hoa hồng nền tảng: % cắt trên tiền món quán nhận (tiền món − giảm giá + phần Admin tài trợ), chốt vào đơn lúc khách đặt (o.commission, o.commissionPct) và TRỪ VÀO VÍ quán khi đơn giao thành công.
+   Đơn cũ chưa có trường commission thì không bị trừ. */
+export const commissionBase = o => Math.max(0, Number(o.subtotal || 0) - Number(o.discount || 0) + Number(o.platformOff || 0));
+export const commissionOf = o => (o && o.status === 'done' && !['delivery', 'errand'].includes(o.type) && Number(o.commission) > 0) ? Math.round(Number(o.commission)) : 0;
+/* Sổ ví (walletTx): Admin nạp tiền (topup) hoặc trừ tiền (debit) vào ví quán / ví tài xế. Trả về số dương = cộng, số âm = trừ. */
+export const txSigned = t => (t.type === 'debit' ? -1 : 1) * Math.max(0, Number(t.amount) || 0);
+export const txCredit = list => (list || []).filter(t => t.type !== 'debit').reduce((a, t) => a + (Number(t.amount) || 0), 0);
+export const txDebit = list => (list || []).filter(t => t.type === 'debit').reduce((a, t) => a + (Number(t.amount) || 0), 0);
 export const periodStart = (period, now = new Date()) => {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   if (period === 'week') d.setDate(d.getDate() - 6);
