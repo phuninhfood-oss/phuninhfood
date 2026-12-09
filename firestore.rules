@@ -21,6 +21,11 @@ service cloud.firestore {
                 && ((request.time.toMillis() + 25200000) % 86400000 >= sh.openMin * 60000
                     || (request.time.toMillis() + 25200000) % 86400000 < sh.closeMin * 60000)));
     }
+    // Hoa hồng % áp cho 1 quán: quán có commissionPct (số) thì dùng mức riêng của quán (0 = miễn hoa hồng); chưa đặt thì dùng mức chung settings/app.commissionPct
+    function commPct(shopId) {
+      let v = get(/databases/$(database)/documents/shops/$(shopId)).data.get('commissionPct', null);
+      return v is number ? v : (exists(/databases/$(database)/documents/settings/app) ? get(/databases/$(database)/documents/settings/app).data.get('commissionPct', 0) : 0);
+    }
     function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
     // Gọi ship: shipper đã NHẬN yêu cầu (shipCalls.status = 'claimed', shipperUid = mình) tự tạo đơn Giao hàng cho chính mình sau khi xin được vị trí khách.
     // Đơn tạo thẳng ở trạng thái 'delivering' gán cho shipper này nên shipper khác không giành được; chỉ hợp lệ khi yêu cầu đúng là của shipper này.
@@ -256,7 +261,7 @@ service cloud.firestore {
             || (request.resource.data.get('type', 'food') == 'food'
                 && math.abs(request.resource.data.get('commission', 0)
                     - (request.resource.data.subtotal - request.resource.data.discount + request.resource.data.get('platformOff', 0))
-                      * get(/databases/$(database)/documents/shops/$(request.resource.data.shopId)).data.get('commissionPct', 0) / 100) <= 1))
+                      * commPct(request.resource.data.shopId) / 100) <= 1))
         // phần phí ship do Admin chịu (freeship / voucher ship) → cộng vào ví tài xế: số không âm, mỗi loại không quá 100.000đ
         && request.resource.data.get('adminShip', 0) is number && request.resource.data.get('adminShip', 0) >= 0 && request.resource.data.get('adminShip', 0) <= 100000
         && request.resource.data.get('shipVoucherOff', 0) is number && request.resource.data.get('shipVoucherOff', 0) >= 0 && request.resource.data.get('shipVoucherOff', 0) <= 100000

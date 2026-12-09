@@ -7,7 +7,9 @@
 - Quán / tài xế thấy số dư mới và dòng "Admin nạp tiền / Admin trừ tiền" trong **Lịch sử biến động ví**.
 
 ## 2. Hoa hồng % mỗi đơn, trừ thẳng vào ví quán
-- Admin → **Cửa hàng → Sửa quán** → ô **"Hoa hồng nền tảng (%)"** (0–50, 0 = không cắt). Chỉ Admin sửa được, quán không tự đổi.
+- **Cắt đồng loạt:** Admin → tab **Ví quán** → thẻ **"Hoa hồng chung cho TẤT CẢ quán"** → nhập % (0–50) → Lưu. Áp cho mọi quán, không cần sửa từng quán.
+- **Mức riêng (tuỳ chọn):** Cửa hàng → Sửa quán → ô **"Hoa hồng riêng"**. Để trống = dùng mức chung; nhập 0 = miễn hoa hồng cho quán đó; nhập số khác = mức riêng.
+- Chỉ Admin sửa được, quán không tự đổi.
 - Khi khách đặt, đơn lưu `commission` (số tiền) và `commissionPct`. Hoa hồng = % × (tiền món − giảm giá + phần Admin tài trợ), chưa tính phí ship.
 - Đơn **giao thành công** mới bị trừ vào ví quán. Đơn hủy thì không trừ. Đơn cũ (chưa có `commission`) không bị trừ.
 - Số dư ví quán = tiền Admin tài trợ + tiền Admin nạp − tiền Admin trừ − hoa hồng − tiền đã rút / đang chờ. Có thể **âm**; quán chỉ rút được khi số dư ≥ 200.000đ.

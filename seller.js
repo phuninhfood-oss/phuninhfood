@@ -20,7 +20,7 @@ export const panel = { key:'seller', title:'Nhà bán hàng', roles:['seller', '
     return L.sort((a, b) => b.t - a.t).slice(0, 60);
   };
   function walletTab() {
-    const w = walletInfo(), pct = Number(shop.sponsorPct) || 0, cpct = Number(shop.commissionPct) || 0;
+    const w = walletInfo(), pct = Number(shop.sponsorPct) || 0, cpct = typeof shop.commissionPct === 'number' ? shop.commissionPct : (Number(settings.commissionPct) || 0);
     const log = walletLog(), ps = [...myPay()].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).slice(0, 20);
     const bankCard = bank
       ? `<div class="card"><h3>Tài khoản nhận tiền</h3><div style="margin:6px 0">🏦 <b>${esc(bank.bankName || '')}</b> · <b>${esc(bank.bankAccount || '')}</b><br>Chủ tài khoản: <b>${esc(bank.bankHolder || '')}</b> <span class="badge ok">🔒 Đã khóa</span></div><p class="muted" style="margin:0">Tài khoản đã lưu và khóa, quán không tự sửa được. Tiền rút sẽ chuyển đúng tài khoản này. Muốn đổi, hãy liên hệ Admin.</p></div>`
