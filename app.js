@@ -140,7 +140,8 @@
   /* Giảm giá do Admin tài trợ cho một số quán (Admin → Cửa hàng → Sửa quán → Tài trợ giảm giá %). Khách thấy giảm, quán vẫn nhận đủ tiền, phần giảm được cộng vào VÍ nhà bán hàng. */
   let COMM_ALL = 0;   // hoa hồng chung cho mọi quán (settings/app.commissionPct, Admin đặt ở Ví quán)
   const commPctOf = s => { const v = s && s._d ? s._d.commissionPct : s && s.commissionPct; const p = (typeof v === 'number') ? v : COMM_ALL; return p > 0 && p <= 50 ? p : 0; };   // quán có mức riêng (shops/{id}.commissionPct, 0 = miễn) thì dùng, không thì dùng mức chung
-  const platPctOf = s => { const p = Number(s && s._d ? s._d.sponsorPct : s && s.sponsorPct); return p > 0 && p <= 50 ? p : 0; };   // Admin tài trợ % cho TỪNG quán (shops/{id}.sponsorPct)
+  let SPONSOR_ALL = 0;   // giảm giá chung do Admin tài trợ cho mọi quán (settings/app.sponsorPct, Admin đặt ở Ví quán)
+  const platPctOf = s => { const p = Number(s && s._d ? s._d.sponsorPct : s && s.sponsorPct); if (p > 0 && p <= 50) return p; const sec = s && s._d ? s._d.sector : s && s.sector; return ['fashion', 'service'].includes(sec) ? 0 : SPONSOR_ALL; };   // quán có mức riêng (>0) thì dùng mức riêng, không thì dùng mức chung   // Admin tài trợ % cho TỪNG quán (shops/{id}.sponsorPct)
   /* Chế độ bảo trì (Admin bật ở Liên hệ → settings/app: maintenanceOn, maintenanceMsg). Khách vẫn xem được web nhưng thấy thông báo và không đặt được đơn. */
   const MAINT = { on:false, msg:'' };
   const MAINT_DEFAULT = 'Hệ thống đang bảo trì, tạm thời chưa nhận đơn. Vui lòng quay lại sau ít phút. Xin lỗi vì sự bất tiện này!';
@@ -1979,6 +1980,7 @@
         [['w2', 'shipW2'], ['w3', 'shipW3'], ['errand', 'errandFee']].forEach(([k, f]) => { if (c[f] != null && c[f] !== '' && Number(c[f]) >= 0) SVCCFG[k] = Number(c[f]); }); CONTACT = { ...CONTACT, ...Object.fromEntries(Object.entries(c).filter(([, v]) => v)) };
         const bin = String(c.bankBin || '').replace(/\D/g, ''), acc = String(c.bankAccount || '').replace(/\s/g, '');
         COMM_ALL = Math.min(50, Math.max(0, Number(c.commissionPct) || 0));
+        SPONSOR_ALL = Math.min(50, Math.max(0, Number(c.sponsorPct) || 0));
         { const wf = Math.round(Number(c.weatherFee)); WEATHER.on = c.weatherOn === true && wf > 0; WEATHER.fee = wf > 0 ? Math.min(wf, 100000) : 0; WEATHER.label = String(c.weatherLabel || '').trim().slice(0, 40) || 'Phụ phí thời tiết xấu'; }
         BANK = c.bankEnabled === true && bin && acc ? { bin, acc, holder:String(c.bankHolder || ''), name:String(c.bankName || '') } : null;   // chưa bật / chưa nhập đủ thì khách chỉ thấy tiền mặt
         if (!BANK) { CART.pay = 'cash'; SV.pay = 'cash'; } });
