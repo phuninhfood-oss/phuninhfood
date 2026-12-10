@@ -85,7 +85,7 @@ export const panel = { key:'shipper', title:'Shipper', roles:['shipper', 'admin'
            ${o.manualLoc ? `<div class="oc-warn">📍 Khách CHƯA chia sẻ vị trí (đặt đơn thủ công). Hãy gọi/nhắn khách xin vị trí, tính phí ship theo quãng đường và <b>thu thêm tiền ship</b> khi giao. Phí ship chưa nằm trong tổng thu bên dưới.</div>` : ''}
           ${o.type ? `<div class="oc-note">${svcNote(o)}</div>` : ''}${o.type === 'delivery' ? `<div class="oc-note">Người gửi: ${esc(o.customerName)} ${esc(o.customerPhone)}</div>` : ''}
           ${o.note ? `<div class="oc-note">Ghi chú: ${esc(o.note)}</div>` : ''}
-          <div class="oc-acts">${navBtn(o.lat, o.lng, o.address, 'Chỉ đường tới khách')}${callBtn(o.receiverPhone || o.customerPhone)}</div></div></div>
+          <div class="oc-acts">${o.lat == null && o.manualLoc ? '' : navBtn(o.lat, o.lng, o.address, 'Chỉ đường tới khách')}${callBtn(o.receiverPhone || o.customerPhone)}</div></div></div>
       </div>
       <div class="oc-items">${items}</div>
       ${kind === 'open' ? `<div class="oc-foot"><button class="oc-go" data-claim="${o.id}">Nhận đơn này</button></div>` : o.status === 'delivering' ? `<div class="oc-foot"><button class="oc-go done" data-done="${o.id}">Đã giao xong</button></div>` : ''}
