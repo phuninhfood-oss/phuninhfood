@@ -29,7 +29,7 @@ export const panel = { key:'seller', title:'Nhà bán hàng', roles:['seller', '
         <label class="f">Số tài khoản<input type="text" id="wb-acc" inputmode="numeric" maxlength="19" value="${esc(bf.acc)}" ${bf.busy ? 'disabled' : ''}></label>
         <label class="f">Tên chủ tài khoản (không dấu, viết hoa)<input type="text" id="wb-holder" placeholder="NGUYEN VAN A" maxlength="60" value="${esc(bf.holder || '')}" ${bf.busy ? 'disabled' : ''}></label></div>
         <div class="row" style="margin-top:12px;gap:8px"><button class="btn" data-savebank ${bf.busy ? 'disabled' : ''}>${bf.busy ? 'Đang lưu…' : '💾 Lưu tài khoản'}</button></div></div>`;
-    return `<div class="section-heading"><h2>Ví nhà bán hàng</h2><p>${pct ? `Admin đang tài trợ <b>${pct}%</b> giá trị món cho khách đặt quán bạn. ` : 'Quán bạn hiện chưa được Admin tài trợ giảm giá. '}Khách được giảm, <b>quán vẫn nhận đủ tiền món</b>; phần giảm do Admin chịu được <b>cộng vào ví</b> khi đơn giao thành công. ${cpct ? `Mỗi đơn giao thành công, nền tảng thu <b>hoa hồng ${cpct}%</b> trên tiền món quán nhận và <b>trừ thẳng vào ví</b> này. ` : ''}Admin có thể nạp tiền vào ví cho quán. Bạn rút về tài khoản ngân hàng bằng cách gửi yêu cầu cho Admin.</p></div>
+    return `<div class="section-heading"><h2>Ví nhà bán hàng</h2></div>
       <div class="stat"><div class="card"><b style="${w.bal < 0 ? 'color:var(--red)' : ''}">${money(w.bal)}</b><span class="muted">Số dư ví${w.bal < 0 ? ' (đang âm)' : ' (rút được)'}</span></div><div class="card"><b>${money(w.earned)}</b><span class="muted">Tổng đã cộng vào ví</span></div><div class="card"><b>${money(w.comm + w.deb)}</b><span class="muted">Hoa hồng / Admin trừ</span></div><div class="card"><b>${money(w.used)}</b><span class="muted">Đã rút / đang chờ</span></div></div>
       ${bankCard}
       <div class="card"><h3>Rút tiền</h3><label class="f">Số tiền muốn rút (đ)<input type="number" id="w-amt" min="${MIN_PAYOUT}" step="1000" value="${esc(bf.amt)}" placeholder="Tối thiểu ${money(MIN_PAYOUT)}"></label>
@@ -76,7 +76,7 @@ export const panel = { key:'seller', title:'Nhà bán hàng', roles:['seller', '
       <div class="seg"><button class="${cf === 'open' ? 'on' : ''}" data-cfil="open">Cần xử lý${nOpen ? ` (${nOpen})` : ''}</button><button class="${cf === 'past' ? 'on' : ''}" data-cfil="past">Đã xử lý</button></div>
       ${list.length ? list.map(consultCard).join('') : `<div class="empty">${cf === 'open' ? 'Chưa có yêu cầu nào cần xử lý' : 'Chưa có yêu cầu nào đã xử lý'}</div>`}`;
   }
-  function revenueTab() { const r = report(orders, period); return `<div class="section-heading"><h2>Doanh thu cửa hàng</h2><p>Chi tiết hoạt động kinh doanh của ${esc(shop.name)}</p></div>${periodControl(period)}${metrics(r)}${note}${dailyView(r)}`; }
+  function revenueTab() { const r = report(orders, period); return `<div class="section-heading"><h2>Doanh thu cửa hàng</h2><p>Chi tiết hoạt động kinh doanh của ${esc(shop.name)}</p></div>${periodControl(period)}${metrics(r)}${dailyView(r)}`; }
   /* ===== Gọi ship: giao đơn ngoài app. Quán nhập SĐT khách → yêu cầu hiện ngay cho các tài xế; tài xế nhận đơn sẽ tự liên hệ khách xin vị trí ===== */
   function shipTab() {
     const maint = settings.maintenanceOn === true, noGps = shop.lat == null, stt = { new:['Đang chờ tài xế nhận', 'warn'], claimed:['Tài xế đã nhận', 'ok'], ordered:['Tài xế đang giao', 'ok'], done:['Đã hoàn thành', 'ok'], cancelled:['Đã hủy', ''] };
