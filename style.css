@@ -1374,3 +1374,6 @@ body{background:#efe7e0}
 #reg-card h2{font-family:var(--font-h);font-weight:700;font-size:20px;letter-spacing:-.4px;margin-top:2px}
 #reg-card > p{color:var(--ink-2);font-size:15px;margin-top:4px}
 #reg-card .field{height:60px;margin-top:12px;border-radius:30px}
+
+/* Nhãn giảm giá do Admin tài trợ, hiện ở danh sách quán ngoài trang chủ */
+.tag.promo{background:#e11d2e;color:#fff;font-weight:700}
