@@ -1375,5 +1375,5 @@ body{background:#efe7e0}
 #reg-card > p{color:var(--ink-2);font-size:15px;margin-top:4px}
 #reg-card .field{height:60px;margin-top:12px;border-radius:30px}
 
-/* Nhãn giảm giá do Admin tài trợ, hiện ở danh sách quán ngoài trang chủ */
-.tag.promo{background:#e11d2e;color:#fff;font-weight:700}
+/* Nhãn Giảm X% (Admin tài trợ) cạnh Nổi bật / Quán mới */
+.tag.gg{background:#e11d2e;color:#fff;font-weight:700;width:auto;height:auto;min-height:0}
