@@ -1193,7 +1193,7 @@
     const addr = CART.address ?? S.user.address ?? '';
     const qtyN = lines.reduce((n, l) => n + l.qty, 0);
     openSheet(`<div class="co">
-      <div class="co-head"><h3>Giỏ hàng</h3><div class="co-shop">🏪 ${esc(s.name)}</div></div>
+      <div class="co-head"><button type="button" class="co-x" data-coclose aria-label="Đóng">✕</button><h3>Giỏ hàng</h3><div class="co-shop">🏪 ${esc(s.name)}</div></div>
 
       <section class="co-card"><div class="co-title">Món đã chọn <span>${qtyN} món</span></div>
         ${lines.map(l => `<div class="co-item"><span class="co-name">${esc(l.name)}<small>${money(l.price)}</small></span><span class="qty"><button data-qty="${l.i}" data-d="-1" aria-label="Bớt">−</button><i>${l.qty}</i><button data-qty="${l.i}" data-d="1" aria-label="Thêm">+</button></span><b>${money(l.price * l.qty)}</b></div>`).join('')}
@@ -1326,17 +1326,27 @@
   function shareLoc(btn) {
     if (CART.loc) return;
     if (!navigator.geolocation) return goManual('Thiết bị/trình duyệt này không hỗ trợ định vị. Chuyển sang đặt đơn thủ công, shipper sẽ liên hệ xin vị trí.');
+    if (window.isSecureContext === false) return goManual('Trang đang mở không qua HTTPS nên trình duyệt chặn định vị. Chuyển sang đặt đơn thủ công, shipper sẽ liên hệ xin vị trí.');
     btn.disabled = true; btn.textContent = 'Đang lấy vị trí…';
-    let done = false;
-    const fail = e => { if (done) return; done = true; goManual(e && e.code === 1 ? 'Bạn chưa cấp quyền vị trí. Chuyển sang đặt đơn thủ công, shipper sẽ liên hệ xin vị trí.' : 'Không lấy được vị trí. Chuyển sang đặt đơn thủ công, shipper sẽ liên hệ xin vị trí.'); };
-    const guard = setTimeout(() => fail({ code:3 }), 25000);   // một số webview (Facebook/Zalo) không bao giờ gọi lại → tự chuyển sau 25 giây
-    try {
-      navigator.geolocation.getCurrentPosition(p => {
-        if (done) return; done = true; clearTimeout(guard);
-        CART.loc = { lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6), acc:Math.round(p.coords.accuracy) }; CART.manual = false;
-        readCheckout(); checkoutSheet(); toast('Đã lưu vị trí của bạn');
-      }, e => { clearTimeout(guard); fail(e); }, { enableHighAccuracy:true, timeout:20000, maximumAge:0 });
-    } catch (e) { clearTimeout(guard); fail(e); }   // webview chặn hẳn API → ném lỗi
+    let done = false, guard = 0;
+    const ok = p => {
+      if (done) return; done = true; clearTimeout(guard);
+      CART.loc = { lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6), acc:Math.round(p.coords.accuracy) }; CART.manual = false;
+      readCheckout(); checkoutSheet(); toast('Đã lưu vị trí của bạn');
+    };
+    const fail = e => {
+      if (done) return; done = true; clearTimeout(guard);
+      goManual(e && e.code === 1
+        ? 'Chưa được cấp quyền vị trí. Hãy bấm biểu tượng ổ khóa cạnh địa chỉ web → Vị trí → Cho phép (và bật GPS/Dịch vụ định vị của máy), rồi bấm Thử lại. Hoặc cứ đặt đơn thủ công.'
+        : 'Không lấy được vị trí (hãy bật GPS/Dịch vụ định vị rồi bấm Thử lại). Hoặc đặt đơn thủ công, shipper sẽ liên hệ xin vị trí.');
+    };
+    guard = setTimeout(() => fail({ code:3 }), 30000);   // một số webview (Facebook/Zalo) không bao giờ gọi lại → tự chuyển sau 30 giây
+    const get = (opts, onErr) => { try { navigator.geolocation.getCurrentPosition(ok, onErr, opts); } catch (e) { fail(e); } };
+    /* Thử định vị nhanh (Wi-Fi/mạng) trước: trong nhà hay trên máy tính GPS chính xác thường không bắt được và bị báo lỗi; chỉ khi lỗi (không phải bị từ chối quyền) mới thử lại bằng GPS chính xác */
+    get({ enableHighAccuracy:false, timeout:10000, maximumAge:120000 }, e => {
+      if (e && e.code === 1) return fail(e);
+      get({ enableHighAccuracy:true, timeout:15000, maximumAge:0 }, fail);
+    });
   }
   function reorder(o) {
     if (!LIVE) return toast('Đã thêm món vào giỏ hàng');
@@ -1633,6 +1643,7 @@
     }
     const po = t.closest('[data-placeorder]'); if (po) return placeOrderNow(po);
     const cse = t.closest('[data-consultsend]'); if (cse) return sendConsult(cse);
+    if (t.closest('[data-coclose]')) return closeSheet();
     const sl = t.closest('[data-shareloc]'); if (sl) return shareLoc(sl);
     if (t.closest('[data-manualloc]')) return goManual('Đã chuyển sang đặt đơn thủ công. Shipper sẽ liên hệ xin vị trí của bạn.');
     if (svcClick(t)) return;

@@ -1377,3 +1377,7 @@ body{background:#efe7e0}
 
 /* Nhãn Giảm X% (Admin tài trợ) cạnh Nổi bật / Quán mới */
 .tag.gg{background:#e11d2e;color:#fff;font-weight:700;width:auto;height:auto;min-height:0}
+
+/* Nút ✕ đóng trang đặt hàng (luôn hiện khi cuộn) */
+.co-head{position:sticky;top:-14px;z-index:5;background:#fffdfb;padding:10px 44px 8px 0;margin:-14px 0 0}
+.co-x{position:absolute;right:0;top:8px;width:36px;height:36px;border-radius:50%;border:0;background:#eef0f2;color:#333;font-size:18px;line-height:36px;text-align:center;cursor:pointer;padding:0}
