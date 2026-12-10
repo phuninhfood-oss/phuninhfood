@@ -1980,7 +1980,7 @@
         [['w2', 'shipW2'], ['w3', 'shipW3'], ['errand', 'errandFee']].forEach(([k, f]) => { if (c[f] != null && c[f] !== '' && Number(c[f]) >= 0) SVCCFG[k] = Number(c[f]); }); CONTACT = { ...CONTACT, ...Object.fromEntries(Object.entries(c).filter(([, v]) => v)) };
         const bin = String(c.bankBin || '').replace(/\D/g, ''), acc = String(c.bankAccount || '').replace(/\s/g, '');
         COMM_ALL = Math.min(50, Math.max(0, Number(c.commissionPct) || 0));
-        SPONSOR_ALL = Math.min(50, Math.max(0, Number(c.sponsorPct) || 0));
+        { const sp = Math.min(50, Math.max(0, Number(c.sponsorPct) || 0)); if (sp !== SPONSOR_ALL) { SPONSOR_ALL = sp; if (RAWSHOPS && RAWSHOPS.length) applyShops(); } }   // đổi mức giảm chung thì vẽ lại danh sách quán ngay (nhãn Giảm X%)
         { const wf = Math.round(Number(c.weatherFee)); WEATHER.on = c.weatherOn === true && wf > 0; WEATHER.fee = wf > 0 ? Math.min(wf, 100000) : 0; WEATHER.label = String(c.weatherLabel || '').trim().slice(0, 40) || 'Phụ phí thời tiết xấu'; }
         BANK = c.bankEnabled === true && bin && acc ? { bin, acc, holder:String(c.bankHolder || ''), name:String(c.bankName || '') } : null;   // chưa bật / chưa nhập đủ thì khách chỉ thấy tiền mặt
         if (!BANK) { CART.pay = 'cash'; SV.pay = 'cash'; } });
