@@ -176,7 +176,7 @@
   let typeTimer, typeGen = 0;
   let shopPageOpen = false;
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-  const zaloLink = () => { const z = String(CONTACT.zalo || '').trim(); if (!z) return ''; if (/^(https?:)?\/\//i.test(z)) return z; if (/^(zalo\.me|chat\.zalo\.me)\//i.test(z)) return 'https://' + z; const d = z.replace(/[\s.\-()]/g, '').replace(/^\+?84/, '0'); return /^\d{8,15}$/.test(d) ? 'https://zalo.me/' + d : ''; };
+  const zaloLink = (src = CONTACT.zalo) => { const z = String(src || '').trim(); if (!z) return ''; if (/^(https?:)?\/\//i.test(z)) return z; if (/^(zalo\.me|chat\.zalo\.me)\//i.test(z)) return 'https://' + z; const d = z.replace(/[\s.\-()]/g, '').replace(/^\+?84/, '0'); return /^\d{8,15}$/.test(d) ? 'https://zalo.me/' + d : ''; };
   const telHot = () => String(CONTACT.hotline || '').replace(/\s/g, '');
   /* Các nút liên hệ lấy từ phần Admin → Liên hệ; mục nào Admin chưa nhập thì không hiện */
   const contactOpts = () => {
@@ -405,11 +405,11 @@
   }
   /* Thẻ liên hệ Zalo của mục Giao hàng (Zalo / hotline lấy từ Admin → Liên hệ) */
   function deliveryCardHtml() {
-    const zl = zaloLink(), hot = telHot();
+    const zl = zaloLink(CONTACT.deliveryZalo) || zaloLink(), hot = telHot();   // ưu tiên link bot nhận đơn Giao hàng (Admin → Liên hệ), chưa nhập thì dùng Zalo chung
     return `<div class="dv-card">
       <div class="dv-ic"><img src="cat-delivery.png" alt="" width="96" height="96" decoding="async"></div>
       <h3>Gửi đồ trong ngày, tận tay người nhận</h3>
-      <p>Nhắn Zalo cho chúng tôi kèm <b>địa chỉ lấy hàng</b>, <b>địa chỉ giao</b> và <b>SĐT người nhận</b>. Shipper sẽ báo phí và đến lấy hàng ngay.</p>
+      <p>Bấm nút bên dưới để nhắn bot Zalo, gửi <b>SĐT nơi lấy hàng</b> và <b>SĐT người nhận</b>. Chúng tôi sẽ gọi xác nhận, báo phí và cho shipper đến lấy hàng ngay.</p>
       ${zl ? `<a class="dv-zalo" href="${esc(zl)}" target="_blank" rel="noopener">💬 Liên hệ Zalo để gửi hàng</a>` : ''}
       ${hot ? `<a class="dv-call" href="tel:${hot}">📞 Gọi hotline: ${esc(CONTACT.hotline)}</a>` : ''}
       ${!zl && !hot ? `<p class="sub">Hiện chưa có thông tin liên hệ. Vui lòng thử lại sau.</p>` : ''}
