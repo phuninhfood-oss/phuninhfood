@@ -291,6 +291,7 @@
     food:    { t:'Đồ ăn', img:'cat-food.png', ph:'Bạn muốn ăn gì hôm nay?', head:'Quán ngon quanh bạn', cats:['Tất cả','Gần tôi','Freeship','Đang mở','Đánh giá 4.5+','Nổi bật','Bán chạy','Quán mới','Cơm','Phở','Bún','Đồ uống','Ăn vặt','Lẩu'], empty:'Các quán sẽ sớm có mặt ở đây.' },
     fresh:   { t:'Thực phẩm sống', img:'cat-fresh.png', ph:'Bạn muốn mua gì hôm nay?', head:'Thực phẩm tươi sống', cats:['Tất cả','Gần tôi','Nổi bật','Bán chạy','Quán mới','Thịt','Cá','Hải sản','Rau củ','Trứng'], empty:'Mục Thực phẩm sống sẽ sớm ra mắt.' },
     fashion: { t:'Thời trang', img:'icon-fashion.png', ph:'Bạn muốn tìm cửa hàng nào?', head:'Cửa hàng thời trang', cats:['Tất cả','Gần tôi','Nổi bật','Quán mới','Nữ','Nam','Trẻ em','Phụ kiện'], empty:'Mục Thời trang sẽ sớm ra mắt.' },
+    delivery:{ t:'Giao hàng', img:'cat-delivery.png', ph:'Bạn cần gửi gì hôm nay?', head:'Dịch vụ giao hàng', cats:[], empty:'' },
     service: { t:'Dịch vụ khác', img:'cat-service.png', ph:'Bạn cần dịch vụ gì?', head:'Dịch vụ tại Tam Nông', cats:['Tất cả','Gần tôi','Nổi bật','Quán mới','Chụp ảnh','Makeup','Cúng - Lễ','Khác'], empty:'Các dịch vụ sẽ sớm có mặt ở đây.' },
   };
   const sectorOf = s => (s && SECTORS[s.sector] ? s.sector : 'food');
@@ -388,6 +389,7 @@
       <div class="sg-in"><div class="sg-txt"><b>${esc(m[0])}</b><span class="sg-shop">🏪 ${esc(s.name)}</span></div><div class="sg-price"><strong>${money(now)}</strong>${sale ? `<s>${money(m[1])}</s>` : ''}</div></div></article>`;
   }
   function shopListHtml() {
+    if (S.home.sector === 'delivery') return deliveryCardHtml();
     const l = filteredShops();
     if (LIVE && !SHOPS.length) return `<div class="empty"><b>${shopsLoaded ? 'Chưa có quán nào' : 'Đang tải danh sách quán…'}</b>${shopsLoaded ? 'Các quán sẽ sớm có mặt ở đây.' : ''}</div>`;
     if (LIVE && shopsLoaded && !SHOPS.some(x => sectorOf(x) === S.home.sector)) return `<div class="empty"><b>Sắp ra mắt</b>${SECTORS[S.home.sector].empty}</div>`;
@@ -396,6 +398,23 @@
   }
   const chipsHtml = () => SECTORS[S.home.sector].cats.map(c => `<button class="chip ${c === S.home.cat ? 'on' : ''}" data-cat="${c}">${c === 'Bán chạy' ? '🔥 ' : c === NEAR_CAT ? ic('sliders') : ''}${c}</button>`).join('');
   /* Đổi mục (Đồ ăn / Thời trang / Thực phẩm sống…): chỉ cập nhật phần thay đổi, KHÔNG vẽ lại cả trang chủ (ảnh nền, banner…) nên bấm nhanh không bị khựng */
+  /* Mục Giao hàng: không có danh sách quán nên ẩn thanh lọc và nút "Xem tất cả" */
+  function deliveryUi() {
+    const D = S.home.sector === 'delivery', c = $('#home-chips'), a = $('#shops-anchor .see-all'), sr = $('.tn-srch');
+    if (c) c.hidden = D; if (a) a.hidden = D; if (sr) sr.hidden = D;
+  }
+  /* Thẻ liên hệ Zalo của mục Giao hàng (Zalo / hotline lấy từ Admin → Liên hệ) */
+  function deliveryCardHtml() {
+    const zl = zaloLink(), hot = telHot();
+    return `<div class="dv-card">
+      <div class="dv-ic"><img src="cat-delivery.png" alt="" width="96" height="96" decoding="async"></div>
+      <h3>Gửi đồ trong ngày, tận tay người nhận</h3>
+      <p>Nhắn Zalo cho chúng tôi kèm <b>địa chỉ lấy hàng</b>, <b>địa chỉ giao</b> và <b>SĐT người nhận</b>. Shipper sẽ báo phí và đến lấy hàng ngay.</p>
+      ${zl ? `<a class="dv-zalo" href="${esc(zl)}" target="_blank" rel="noopener">💬 Liên hệ Zalo để gửi hàng</a>` : ''}
+      ${hot ? `<a class="dv-call" href="tel:${hot}">📞 Gọi hotline: ${esc(CONTACT.hotline)}</a>` : ''}
+      ${!zl && !hot ? `<p class="sub">Hiện chưa có thông tin liên hệ. Vui lòng thử lại sau.</p>` : ''}
+    </div>`;
+  }
   function switchSector(k) {
     S.home.sector = k; S.home.cat = 'Tất cả'; S.home.q = ''; S.home.sort = 'default';
     const q = $('#home-q'), list = $('#home-list');
@@ -405,6 +424,7 @@
     q.value = ''; q.placeholder = sec.ph; startTyping();
     const bw = $('#banner-wrap'); if (bw) bw.hidden = k !== 'food';
     const h = $('#shops-anchor h2'); if (h) h.textContent = sec.head;
+    deliveryUi();
     $('#home-chips').innerHTML = chipsHtml();
     list.innerHTML = shopListHtml();
     const ex = $('#tn-extra'); if (ex) ex.innerHTML = tnExtra();
@@ -412,12 +432,12 @@
   /* ---- Giao diện Tam Nông: danh mục, "Hôm nay ăn gì?", "Quán hot", nút quay "Ăn gì?" ---- */
   const TN_CATS = [
     { k:'food', t:'Đồ ăn', c:'rose' }, { k:'fresh', t:'Thực phẩm', c:'green' },
-    { act:'svc-delivery', t:'Giao hàng', c:'amber' }, { k:'service', t:'Dịch vụ khác', c:'blue' },
+    { k:'delivery', t:'Giao hàng', c:'amber' }, { k:'service', t:'Dịch vụ khác', c:'blue' },
   ];
   const TN_ART = {
     'food': `<img src="cat-food.png" alt="Đồ ăn" width="256" height="256" decoding="async">`,
     'fresh': `<img src="cat-fresh.png" alt="Thực phẩm" width="256" height="256" decoding="async">`,
-    'svc-delivery': `<img src="cat-delivery.png" alt="Giao hàng" width="256" height="256" decoding="async">`,
+    'delivery': `<img src="cat-delivery.png" alt="Giao hàng" width="256" height="256" decoding="async">`,
     'service': `<img src="cat-service.png" alt="Dịch vụ" width="256" height="256" decoding="async">`
   };
 
@@ -558,7 +578,7 @@
       <div class="section-head" id="shops-anchor"><h2>${SECTORS[S.home.sector].head}</h2><button class="see-all" data-act="see-all">Xem tất cả ${ic('chevRight')}</button></div>
       <div class="chips" id="home-chips">${chipsHtml()}</div>
       <div class="shop-list" id="home-list">${shopListHtml()}</div>`;
-    el.scrollTop = scroll; startHot();
+    el.scrollTop = scroll; startHot(); deliveryUi();
     const q = $('#home-q');
     q.addEventListener('focus', updateSugg);     startTyping();
     q.addEventListener('input', e => { S.home.q = e.target.value; updateSugg(); const ex = $('#tn-extra'); if (ex) ex.innerHTML = tnExtra(); });
@@ -1449,20 +1469,8 @@
       <div class="co-foot"><button class="sheet-btn" data-svplace ${q && !q.far ? '' : 'disabled'}>${q && !q.far ? (D ? 'Đặt giao hàng' : 'Đặt mua hộ') + ' · ' + money(q.fee) : 'Ghim điểm trên bản đồ để xem phí'}</button></div></div>`);
     $('#sheet').scrollTop = sc;
   }
-  /* Giao hàng: không dùng form đặt đơn trên web nữa, khách liên hệ Admin qua Zalo / hotline (lấy từ Admin → Liên hệ) để được báo giá và gọi shipper */
-  function deliveryContactSheet() {
-    const zl = zaloLink(), hot = telHot();
-    openSheet(`<div class="co">
-      <div class="co-head"><h3>Giao hàng</h3><div class="co-shop">Gửi đồ trong ngày, tận tay người nhận</div></div>
-      <section class="co-card">
-        <p style="margin:0 0 12px;color:var(--ink-2);line-height:1.5">Để sử dụng dịch vụ giao hàng, bạn vui lòng <b>nhắn Zalo</b> cho chúng tôi kèm <b>địa chỉ lấy hàng</b>, <b>địa chỉ giao</b> và <b>số điện thoại người nhận</b>. Shipper sẽ báo phí và đến lấy hàng ngay.</p>
-        ${zl ? `<a class="sheet-btn" style="display:block;text-align:center;text-decoration:none;background:#0068ff;color:#fff" href="${esc(zl)}" target="_blank" rel="noopener">💬 Liên hệ Zalo để gửi hàng</a>` : ''}
-        ${hot ? `<a class="opt" style="margin-top:10px" href="tel:${hot}">${ic('headset')}Gọi hotline: ${esc(CONTACT.hotline)}</a>` : ''}
-        ${!zl && !hot ? contactOpts() : ''}
-      </section></div>`);
-  }
   function openService(type) {
-    if (type === 'delivery') return deliveryContactSheet();
+    if (type === 'delivery') { closeSheet(); if (S.tab !== 'home') go('home'); if (S.home.sector !== 'delivery') switchSector('delivery'); return; }
     if (!LIVE) return toast('Đây là bản demo, chưa sử dụng được');
     if (!S.user) { toast('Vui lòng đăng nhập để sử dụng dịch vụ'); S.authTab = 'login'; return go('auth'); }
     if (SV.type !== type) SV = svcFresh(type);
@@ -2001,7 +2009,7 @@
       FB.watchPromos(l => { PROMOS = l.filter(p => p.active !== false); rebuildNotices(); if (S.tab === 'profile') renderProfile(); });
       FB.watchSettings(c => { { const m = c.maintenanceOn === true; const msg = String(c.maintenanceMsg || '').trim().slice(0, 300); if (m !== MAINT.on || msg !== MAINT.msg) { MAINT.on = m; MAINT.msg = msg; renderMaintBar(); const sh = $('#sheet'); if (sh && !sh.hidden && sh.querySelector('.co')) checkoutSheet(); } }
         ['base', 'baseKm', 'perKm', 'road'].forEach(k => { const v = Number(c['ship' + k[0].toUpperCase() + k.slice(1)]); if (v > 0) SHIPCFG[k] = v; });
-        [['w2', 'shipW2'], ['w3', 'shipW3'], ['errand', 'errandFee']].forEach(([k, f]) => { if (c[f] != null && c[f] !== '' && Number(c[f]) >= 0) SVCCFG[k] = Number(c[f]); }); CONTACT = { ...CONTACT, ...Object.fromEntries(Object.entries(c).filter(([, v]) => v)) };
+        [['w2', 'shipW2'], ['w3', 'shipW3'], ['errand', 'errandFee']].forEach(([k, f]) => { if (c[f] != null && c[f] !== '' && Number(c[f]) >= 0) SVCCFG[k] = Number(c[f]); }); CONTACT = { ...CONTACT, ...Object.fromEntries(Object.entries(c).filter(([, v]) => v)) }; if (S.tab === 'home' && S.home.sector === 'delivery' && $('#home-list')) $('#home-list').innerHTML = shopListHtml();
         const bin = String(c.bankBin || '').replace(/\D/g, ''), acc = String(c.bankAccount || '').replace(/\s/g, '');
         COMM_ALL = Math.min(50, Math.max(0, Number(c.commissionPct) || 0));
         { const sp = Math.min(50, Math.max(0, Number(c.sponsorPct) || 0)); if (sp !== SPONSOR_ALL) { SPONSOR_ALL = sp; if (RAWSHOPS && RAWSHOPS.length) applyShops(); } }   // đổi mức giảm chung thì vẽ lại danh sách quán ngay (nhãn Giảm X%)
