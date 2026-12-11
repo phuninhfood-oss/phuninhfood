@@ -1449,7 +1449,20 @@
       <div class="co-foot"><button class="sheet-btn" data-svplace ${q && !q.far ? '' : 'disabled'}>${q && !q.far ? (D ? 'Đặt giao hàng' : 'Đặt mua hộ') + ' · ' + money(q.fee) : 'Ghim điểm trên bản đồ để xem phí'}</button></div></div>`);
     $('#sheet').scrollTop = sc;
   }
+  /* Giao hàng: không dùng form đặt đơn trên web nữa, khách liên hệ Admin qua Zalo / hotline (lấy từ Admin → Liên hệ) để được báo giá và gọi shipper */
+  function deliveryContactSheet() {
+    const zl = zaloLink(), hot = telHot();
+    openSheet(`<div class="co">
+      <div class="co-head"><h3>Giao hàng</h3><div class="co-shop">Gửi đồ trong ngày, tận tay người nhận</div></div>
+      <section class="co-card">
+        <p style="margin:0 0 12px;color:var(--ink-2);line-height:1.5">Để sử dụng dịch vụ giao hàng, bạn vui lòng <b>nhắn Zalo</b> cho chúng tôi kèm <b>địa chỉ lấy hàng</b>, <b>địa chỉ giao</b> và <b>số điện thoại người nhận</b>. Shipper sẽ báo phí và đến lấy hàng ngay.</p>
+        ${zl ? `<a class="sheet-btn" style="display:block;text-align:center;text-decoration:none;background:#0068ff;color:#fff" href="${esc(zl)}" target="_blank" rel="noopener">💬 Liên hệ Zalo để gửi hàng</a>` : ''}
+        ${hot ? `<a class="opt" style="margin-top:10px" href="tel:${hot}">${ic('headset')}Gọi hotline: ${esc(CONTACT.hotline)}</a>` : ''}
+        ${!zl && !hot ? contactOpts() : ''}
+      </section></div>`);
+  }
   function openService(type) {
+    if (type === 'delivery') return deliveryContactSheet();
     if (!LIVE) return toast('Đây là bản demo, chưa sử dụng được');
     if (!S.user) { toast('Vui lòng đăng nhập để sử dụng dịch vụ'); S.authTab = 'login'; return go('auth'); }
     if (SV.type !== type) SV = svcFresh(type);
